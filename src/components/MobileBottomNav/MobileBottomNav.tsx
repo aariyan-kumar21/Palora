@@ -17,59 +17,58 @@ export const MobileBottomNav: React.FC = () => {
 
   return (
     <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
-      <button
-        type="button"
-        className={`mobile-bottom-nav__item ${isSearchOpen ? 'is-active' : ''}`}
-        aria-label="Search"
-        aria-expanded={isSearchOpen}
-        aria-controls="searchPanel"
-        onTouchStart={prefetchSearchPanel}
-        onFocus={prefetchSearchPanel}
-        onClick={() => togglePanel('search')}
-      >
-        <span className="mobile-bottom-nav__icon-wrap">
-          <Icon name="search-nav" size={22} strokeWidth={1.6} />
-        </span>
-        <span className="mobile-bottom-nav__label">Search</span>
-      </button>
+      <div className="mobile-bottom-nav__pill">
+        <button
+          type="button"
+          className={`mobile-bottom-nav__item ${isSavedOpen ? 'is-active' : ''}`}
+          aria-label="Wishlist items"
+          aria-expanded={isSavedOpen}
+          onClick={() => togglePanel('saved')}
+        >
+          <span className="mobile-bottom-nav__icon-wrap">
+            <Icon name="heart" size={24} strokeWidth={1.6} />
+            {savedCount > 0 && (
+              <span className="mobile-bottom-nav__badge">{savedCount}</span>
+            )}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-bottom-nav__item ${isSearchOpen ? 'is-active' : ''}`}
+          aria-label="Search"
+          aria-expanded={isSearchOpen}
+          aria-controls="searchPanel"
+          onTouchStart={prefetchSearchPanel}
+          onFocus={prefetchSearchPanel}
+          onClick={() => togglePanel('search')}
+        >
+          <span className="mobile-bottom-nav__icon-wrap">
+            <Icon name="search-nav" size={24} strokeWidth={1.6} />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-bottom-nav__item ${isCartOpen ? 'is-active' : ''}`}
+          aria-label="Open cart"
+          aria-expanded={isCartOpen}
+          onClick={() => togglePanel('cart')}
+        >
+          <span className="mobile-bottom-nav__icon-wrap">
+            <Icon name="bag" size={24} strokeWidth={1.6} />
+            {totalCount > 0 && (
+              <span className={`mobile-bottom-nav__badge ${badgeBump ? 'bump' : ''}`}>
+                {totalCount}
+              </span>
+            )}
+          </span>
+        </button>
+      </div>
 
       <button
         type="button"
-        className={`mobile-bottom-nav__item ${isSavedOpen ? 'is-active' : ''}`}
-        aria-label="Wishlist items"
-        aria-expanded={isSavedOpen}
-        onClick={() => togglePanel('saved')}
-      >
-        <span className="mobile-bottom-nav__icon-wrap">
-          <Icon name="heart" size={22} strokeWidth={1.6} />
-          {savedCount > 0 && (
-            <span className="mobile-bottom-nav__badge">{savedCount}</span>
-          )}
-        </span>
-        <span className="mobile-bottom-nav__label">Wishlist</span>
-      </button>
-
-      <button
-        type="button"
-        className={`mobile-bottom-nav__item ${isCartOpen ? 'is-active' : ''}`}
-        aria-label="Open cart"
-        aria-expanded={isCartOpen}
-        onClick={() => togglePanel('cart')}
-      >
-        <span className="mobile-bottom-nav__icon-wrap">
-          <Icon name="bag" size={22} strokeWidth={1.6} />
-          {totalCount > 0 && (
-            <span className={`mobile-bottom-nav__badge ${badgeBump ? 'bump' : ''}`}>
-              {totalCount}
-            </span>
-          )}
-        </span>
-        <span className="mobile-bottom-nav__label">Cart</span>
-      </button>
-
-      <button
-        type="button"
-        className={`mobile-bottom-nav__item ${isDrawerOpen ? 'is-active' : ''}`}
+        className={`mobile-bottom-nav__circle ${isDrawerOpen ? 'is-active' : ''}`}
         aria-label="Toggle navigation menu"
         aria-expanded={isDrawerOpen}
         aria-controls="menu-drawer"
@@ -90,7 +89,6 @@ export const MobileBottomNav: React.FC = () => {
             <line x1="4" y1="16" x2="20" y2="16" />
           </svg>
         </span>
-        <span className="mobile-bottom-nav__label">Menu</span>
       </button>
     </nav>
   );
