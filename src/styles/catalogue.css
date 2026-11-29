@@ -6,6 +6,7 @@
 /* Header and page spacing unified with var(--nav-h) in css/base.css */
 body[data-page="catalogue"] .catalogue-main {
   padding-top: var(--nav-h);
+  overflow-x: clip;
 }
 
 /* --------------------------------------------------------------------------
@@ -104,18 +105,21 @@ body[data-page="catalogue"] .catalogue-main {
 .collection-pills-bar {
   padding: 24px 0 28px;
   position: relative;
+  overflow-x: hidden;
 }
 
 .pills-scroll-container {
   position: relative;
   display: flex;
   align-items: center;
+  max-width: 100%;
 }
 
 .collection-pills {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
@@ -478,6 +482,10 @@ body[data-page="catalogue"] .catalogue-main {
 }
 
 /* Results Section */
+.catalogue-results {
+  min-width: 0;
+}
+
 .catalogue-results-header {
   display: flex;
   align-items: center;
@@ -792,6 +800,7 @@ body[data-page="catalogue"] .catalogue-main {
 /* Header and page spacing unified with var(--nav-h) in css/base.css */
 body[data-page="catalogue"] .catalogue-main {
   padding-top: var(--nav-h);
+  overflow-x: clip;
 }
 
 /* Fix 1: Remove the rounded outline around the price range track */
