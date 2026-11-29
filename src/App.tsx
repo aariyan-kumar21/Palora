@@ -9,7 +9,6 @@ import { MenuDrawer } from './components/MenuDrawer/MenuDrawer';
 import { SavedPanel } from './components/SavedPanel/SavedPanel';
 import { CartModal } from './components/CartModal/CartModal';
 import { QuickView } from './components/QuickView/QuickView';
-import { FloatingWhatsApp } from './components/FloatingWhatsApp/FloatingWhatsApp';
 import { MobileBottomNav } from './components/MobileBottomNav/MobileBottomNav';
 import { Toast } from './components/Toast/Toast';
 import { ScrollToHash } from './components/ScrollToHash/ScrollToHash';
@@ -46,9 +45,6 @@ export const App: React.FC = () => {
 
             {/* Notification Toast */}
             <Toast />
-
-            {/* Floating WhatsApp Quick Action */}
-            <FloatingWhatsApp />
 
             {/* Mobile Floating Bottom Navigation */}
             <MobileBottomNav />

@@ -2307,61 +2307,6 @@ aside#cartModal.is-open,
   transform: scale(1.04);
 }
 
-/* --------------------------------------------------------------------------
-   9. Floating WhatsApp Button
-   -------------------------------------------------------------------------- */
-.floating-wa-btn {
-  position: fixed;
-  bottom: 28px;
-  right: 28px;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-full);
-  background-color: #722F37;
-  color: var(--icon-cream);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 10px 24px rgba(87, 46, 46, 0.35);
-  z-index: 990;
-  transition: transform var(--transition-fast), background-color var(--transition-fast), opacity var(--transition-fast);
-}
-
-.floating-wa-btn:hover {
-  background-color: #5E252C;
-  transform: translateY(-2px);
-}
-
-.floating-wa-tooltip {
-  position: absolute;
-  right: 68px;
-  background-color: #5A1623;
-  color: var(--icon-cream);
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-  font-weight: 500;
-  padding: 6px 14px;
-  border-radius: 6px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateX(10px);
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-}
-
-.floating-wa-btn:hover .floating-wa-tooltip {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.floating-wa-btn.is-hidden-modal {
-  opacity: 0;
-  pointer-events: none;
-  transform: scale(0.8);
-}
-
-
 /* Page offset for non-home pages so content starts flush under 140px header */
 body:not([data-page="home"]) #main {
   padding-top: var(--nav-h);
@@ -3258,18 +3203,7 @@ footer#site-footer,
     display: none;
   }
 
-  /* Floating WhatsApp & Toast (raised above floating bottom nav) */
-  .floating-wa-btn {
-    width: 56px;
-    height: 56px;
-    bottom: calc(96px + env(safe-area-inset-bottom));
-    right: max(16px, env(safe-area-inset-right));
-  }
-
-  .floating-wa-tooltip {
-    display: none;
-  }
-
+  /* Toast (raised above floating bottom nav) */
   .toast {
     bottom: calc(96px + env(safe-area-inset-bottom));
     max-width: calc(100vw - 32px);
