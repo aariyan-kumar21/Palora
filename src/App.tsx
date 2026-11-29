@@ -10,6 +10,7 @@ import { SavedPanel } from './components/SavedPanel/SavedPanel';
 import { CartModal } from './components/CartModal/CartModal';
 import { QuickView } from './components/QuickView/QuickView';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp/FloatingWhatsApp';
+import { MobileBottomNav } from './components/MobileBottomNav/MobileBottomNav';
 import { Toast } from './components/Toast/Toast';
 import { ScrollToHash } from './components/ScrollToHash/ScrollToHash';
 import { AppRoutes } from './routes';
@@ -48,6 +49,9 @@ export const App: React.FC = () => {
 
             {/* Floating WhatsApp Quick Action */}
             <FloatingWhatsApp />
+
+            {/* Mobile Floating Bottom Navigation */}
+            <MobileBottomNav />
           </SparkProvider>
         </SavedProvider>
       </CartProvider>

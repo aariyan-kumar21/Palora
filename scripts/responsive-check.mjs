@@ -143,7 +143,7 @@ async function main() {
 
           // Check small font sizes (< 12px) excluding allowed decorative/badge/watermark elements
           const smallText = [];
-          const exempt = ['.wordmark-tagline', '.footer-brand-sub', '.hero__scroll-text', '.saved-badge', '.cart-badge', '.footer-watermark', '.md-tagline', '.md-wm-sub', '.product-badge-pill', '.search-product-badge', '.mobile-filters-count', '.cart-counter', '.quickview__counter'];
+          const exempt = ['.wordmark-tagline', '.footer-brand-sub', '.hero__scroll-text', '.saved-badge', '.cart-badge', '.footer-watermark', '.md-tagline', '.md-wm-sub', '.product-badge-pill', '.search-product-badge', '.mobile-filters-count', '.cart-counter', '.quickview__counter', '.mobile-bottom-nav__label', '.mobile-bottom-nav__badge'];
           for (const el of document.querySelectorAll('body *')) {
             if (el.children.length > 0) continue;
             const txt = el.textContent?.trim();

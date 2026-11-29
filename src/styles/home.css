@@ -1048,9 +1048,19 @@
 
   .bestsellers__eyebrow {
     font-size: 12px;
+    margin-bottom: 8px;
   }
 
-  .bestsellers__title,
+  .bestsellers__title {
+    font-size: clamp(22px, 7vw, 30px);
+    white-space: nowrap;
+  }
+
+  .bestsellers__title::before,
+  .bestsellers__title::after {
+    display: none;
+  }
+
   .categories__title,
   .how-it-works__title {
     font-size: clamp(1.85rem, 7.5vw, 2.5rem);
@@ -1059,6 +1069,11 @@
   .bestsellers__track {
     grid-auto-columns: 76%;
     gap: 16px;
+    padding: 10px 4px 8px;
+  }
+
+  .bestsellers__footer {
+    margin-top: 8px;
   }
 
   /* Categories */

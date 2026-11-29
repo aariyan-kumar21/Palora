@@ -2944,6 +2944,11 @@ footer#site-footer,
   opacity: 1;
 }
 
+/* Mobile Floating Bottom Nav (hidden at 768px and above) */
+.mobile-bottom-nav {
+  display: none;
+}
+
 /* ==========================================================================
    RESPONSIVE OVERRIDES (<= 1023.98px, Touch, Landscape, and >= 1920px)
    Laptop 1024px - 1919px remains 100% locked above.
@@ -3230,11 +3235,34 @@ footer#site-footer,
     z-index: 5;
   }
 
-  /* Floating WhatsApp & Toast */
+  /* Header (Mobile: centered logo only, action icons moved to bottom pill) */
+  .site-header {
+    height: auto;
+    min-height: 64px;
+    padding: calc(16px + env(safe-area-inset-top)) 0 16px;
+  }
+
+  .site-header .header-inner {
+    justify-content: center;
+    padding: 0 16px;
+  }
+
+  .site-wordmark {
+    position: static;
+    transform: none;
+    align-items: center;
+    text-align: center;
+  }
+
+  .header-actions {
+    display: none;
+  }
+
+  /* Floating WhatsApp & Toast (raised above floating bottom nav) */
   .floating-wa-btn {
     width: 56px;
     height: 56px;
-    bottom: max(16px, env(safe-area-inset-bottom));
+    bottom: calc(96px + env(safe-area-inset-bottom));
     right: max(16px, env(safe-area-inset-right));
   }
 
@@ -3243,12 +3271,16 @@ footer#site-footer,
   }
 
   .toast {
-    bottom: calc(84px + env(safe-area-inset-bottom));
+    bottom: calc(96px + env(safe-area-inset-bottom));
     max-width: calc(100vw - 32px);
     text-align: center;
   }
 
-  /* Footer (Phone: single column, 2-col categories) */
+  /* Footer (Phone: single column, 2-col categories + bottom clearance for pill nav) */
+  .site-footer {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+
   .footer-top-band {
     padding: 32px 0;
   }
@@ -3279,42 +3311,94 @@ footer#site-footer,
     flex-wrap: wrap;
     gap: 16px;
   }
-}
 
-@media (max-width: 479.98px) {
-  /* Prevent centered wordmark from colliding with 4x44px icon cluster on 320-479px */
-  .site-header .header-inner {
-    padding: 0 max(8px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  /* Mobile Floating Bottom Navigation Pill */
+  .mobile-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: calc(100% - 32px);
+    max-width: 420px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background-color: #4A2328;
+    background-image: linear-gradient(180deg, #5E2A31 0%, #4A2328 100%);
+    border: 1px solid rgba(255, 247, 242, 0.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 995;
+    box-sizing: border-box;
   }
 
-  .site-wordmark {
-    position: static;
-    transform: none;
-    align-items: flex-start;
-    text-align: left;
+  .mobile-bottom-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 44px;
+    min-height: 44px;
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #FFF7F2;
+    opacity: 0.75;
+    cursor: pointer;
+    transition: opacity 180ms ease, background-color 180ms ease;
   }
 
-  .wordmark-title {
-    font-size: 22px;
-    letter-spacing: 0.18em;
-    margin-right: 0;
+  .mobile-bottom-nav__item.is-active {
+    opacity: 1;
+    background-color: rgba(255, 247, 242, 0.16);
   }
 
-  .wordmark-tagline {
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    margin-right: 0;
+  .mobile-bottom-nav__item:focus-visible {
+    outline: 2px solid #FFF7F2;
+    outline-offset: 2px;
   }
 
-  .header-actions {
-    position: static;
-    transform: none;
-    gap: 0;
-  }
-
-  .icon-btn svg {
+  .mobile-bottom-nav__icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 22px;
     height: 22px;
+  }
+
+  .mobile-bottom-nav__badge {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background-color: #B5173A;
+    color: #FFF7F2;
+    font-family: var(--font-jost);
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .mobile-bottom-nav__label {
+    font-family: var(--font-jost);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: normal;
+    line-height: 1.1;
+    color: #FFF7F2;
   }
 }
 
