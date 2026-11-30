@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CATEGORIES } from '../../data/categories';
 import { hasWhatsApp, waLink, INSTAGRAM_URL, INSTAGRAM_HANDLE, EMAIL } from '../../data/config';
@@ -10,10 +10,22 @@ export const Footer: React.FC = () => {
   const col1 = CATEGORIES.slice(0, half);
   const col2 = CATEGORIES.slice(half);
 
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+
+  const toggleSection = (key: string) => {
+    setOpenSections(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const scrollToTop = (e: React.MouseEvent) => {
     e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
+
+  const waOrderHref =
+    waLink("Hi Palora! I'd like to order a handmade gift.") || 'https://wa.me/';
 
   return (
     <footer className="site-footer" id="site-footer">
@@ -27,6 +39,15 @@ export const Footer: React.FC = () => {
             <p className="footer-brand-tagline">
               Thoughtful, personalized handmade gifts turning simple moments into lasting memories.
             </p>
+            <a
+              href={waOrderHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-mobile-wa-cta"
+            >
+              <Icon name="whatsapp" size={20} strokeWidth={1.6} />
+              <span>Order on WhatsApp</span>
+            </a>
             <div className="footer-social-row">
               <a
                 href={INSTAGRAM_URL}
@@ -52,104 +73,192 @@ export const Footer: React.FC = () => {
           {/* Column 2: Shop by category */}
           <div className="footer-col footer-col--cats">
             <h3 className="footer-col-heading">Shop by category</h3>
-            <ul className="footer-cats-all">
-              <li>
-                <Link to="/collections" className="footer-link">
-                  All products
-                </Link>
-              </li>
-            </ul>
-            <div className="footer-cats-subgrid">
-              <ul className="footer-cats-col">
-                {col1.map(cat => (
-                  <li key={cat.slug}>
-                    <Link to={`/collections?category=${cat.slug}`} className="footer-link">
-                      {cat.label}
+            <button
+              type="button"
+              className="footer-accordion-btn"
+              aria-expanded={!!openSections.cats}
+              aria-controls="footer-panel-cats"
+              onClick={() => toggleSection('cats')}
+            >
+              <span>Shop by category</span>
+              <svg
+                className={`footer-accordion-chevron${openSections.cats ? ' is-open' : ''}`}
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div
+              id="footer-panel-cats"
+              className={`footer-accordion-panel${openSections.cats ? ' is-open' : ''}`}
+            >
+              <div className="footer-accordion-inner">
+                <ul className="footer-cats-all">
+                  <li>
+                    <Link to="/collections" className="footer-link footer-link--all">
+                      All products
                     </Link>
                   </li>
-                ))}
-              </ul>
-              <ul className="footer-cats-col">
-                {col2.map(cat => (
-                  <li key={cat.slug}>
-                    <Link to={`/collections?category=${cat.slug}`} className="footer-link">
-                      {cat.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                </ul>
+                <div className="footer-cats-subgrid">
+                  <ul className="footer-cats-col">
+                    {col1.map(cat => (
+                      <li key={cat.slug}>
+                        <Link to={`/collections?category=${cat.slug}`} className="footer-link">
+                          {cat.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul className="footer-cats-col">
+                    {col2.map(cat => (
+                      <li key={cat.slug}>
+                        <Link to={`/collections?category=${cat.slug}`} className="footer-link">
+                          {cat.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Column 3: Help */}
-          <div className="footer-col">
+          <div className="footer-col footer-col--help">
             <h3 className="footer-col-heading">Help</h3>
-            <ul className="footer-link-list">
-              <li>
-                <Link to="/help#how-to-order" className="footer-link">
-                  How ordering works
-                </Link>
-              </li>
-              <li>
-                <Link to="/help#shipping" className="footer-link">
-                  Shipping &amp; delivery
-                </Link>
-              </li>
-              <li>
-                <Link to="/help#returns" className="footer-link">
-                  Returns &amp; personalized orders
-                </Link>
-              </li>
-              <li>
-                <Link to="/help#faqs" className="footer-link">
-                  FAQs
-                </Link>
-              </li>
-              <li>
-                <Link to="/help#contact" className="footer-link">
-                  Contact
-                </Link>
-              </li>
-            </ul>
+            <button
+              type="button"
+              className="footer-accordion-btn"
+              aria-expanded={!!openSections.help}
+              aria-controls="footer-panel-help"
+              onClick={() => toggleSection('help')}
+            >
+              <span>Help</span>
+              <svg
+                className={`footer-accordion-chevron${openSections.help ? ' is-open' : ''}`}
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div
+              id="footer-panel-help"
+              className={`footer-accordion-panel${openSections.help ? ' is-open' : ''}`}
+            >
+              <div className="footer-accordion-inner">
+                <ul className="footer-link-list">
+                  <li>
+                    <Link to="/help#how-to-order" className="footer-link">
+                      How ordering works
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/help#shipping" className="footer-link">
+                      Shipping &amp; delivery
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/help#returns" className="footer-link">
+                      Returns &amp; personalized orders
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/help#faqs" className="footer-link">
+                      FAQs
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/help#contact" className="footer-link">
+                      Contact
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
 
           {/* Column 4: Company */}
-          <div className="footer-col">
+          <div className="footer-col footer-col--company">
             <h3 className="footer-col-heading">Company</h3>
-            <ul className="footer-link-list">
-              <li>
-                <Link to="/story" className="footer-link">
-                  Our Story
-                </Link>
-              </li>
-              <li>
-                <Link to="/#bestsellers" className="footer-link">
-                  Bestsellers
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy" className="footer-link">
-                  Privacy Policy
-                </Link>
-              </li>
-            </ul>
+            <button
+              type="button"
+              className="footer-accordion-btn"
+              aria-expanded={!!openSections.company}
+              aria-controls="footer-panel-company"
+              onClick={() => toggleSection('company')}
+            >
+              <span>Company</span>
+              <svg
+                className={`footer-accordion-chevron${openSections.company ? ' is-open' : ''}`}
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div
+              id="footer-panel-company"
+              className={`footer-accordion-panel${openSections.company ? ' is-open' : ''}`}
+            >
+              <div className="footer-accordion-inner">
+                <ul className="footer-link-list">
+                  <li>
+                    <Link to="/story" className="footer-link">
+                      Our Story
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/#bestsellers" className="footer-link">
+                      Bestsellers
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/privacy" className="footer-link">
+                      Privacy Policy
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
 
           {/* Column 5: Get in touch */}
           <div className="footer-col footer-col--contact">
             <h3 className="footer-col-heading">Get in touch</h3>
             <div className="footer-contact-items">
-              {hasWhatsApp() && (
-                <a
-                  href={waLink("Hi Palora! I'd like to order a handmade gift.")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-contact-link"
-                >
-                  <Icon name="whatsapp" size={18} strokeWidth={1.5} />
-                  <span>Order on WhatsApp</span>
-                </a>
-              )}
+              <a
+                href={waOrderHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`footer-contact-link${hasWhatsApp() ? '' : ' footer-contact-link--mobile-only'}`}
+              >
+                <Icon name="whatsapp" size={18} strokeWidth={1.5} />
+                <span>Order on WhatsApp</span>
+              </a>
               <a
                 href={INSTAGRAM_URL}
                 target="_blank"
@@ -186,12 +295,14 @@ export const Footer: React.FC = () => {
       <div className="footer-bottom-bar">
         <div className="container footer-bottom-inner">
           <div className="footer-bottom-copy">
-            &copy; {new Date().getFullYear()} Palora. All rights reserved.
+            &copy; {new Date().getFullYear()} Palora<span className="footer-bottom-rights">. All rights reserved.</span>
           </div>
           <div className="footer-bottom-links">
             <Link to="/privacy" className="footer-bottom-link">
-              Privacy Policy
+              <span className="footer-privacy-desktop">Privacy Policy</span>
+              <span className="footer-privacy-mobile">Privacy</span>
             </Link>
+            <span className="footer-bottom-sep" aria-hidden="true">&middot;</span>
             <a
               href="#site-header"
               className="footer-bottom-link footer-back-to-top"

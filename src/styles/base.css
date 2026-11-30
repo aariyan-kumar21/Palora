@@ -2490,6 +2490,22 @@ footer#site-footer,
   gap: 16px;
 }
 
+.footer-mobile-wa-cta,
+.footer-accordion-btn,
+.footer-contact-link--mobile-only,
+.footer-privacy-mobile,
+.footer-bottom-sep {
+  display: none;
+}
+
+.footer-accordion-panel {
+  display: contents;
+}
+
+.footer-accordion-inner {
+  display: contents;
+}
+
 .footer-col--brand {
   gap: 14px;
 }
@@ -3272,9 +3288,9 @@ footer#site-footer,
     text-align: center;
   }
 
-  /* Footer (Phone: single column, 2-col categories + bottom clearance for pill nav) */
+  /* Footer (Mobile: centered brand + WhatsApp CTA, accordion links, contact card, bottom clearance) */
   .site-footer {
-    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
   }
 
   .footer-top-band {
@@ -3282,30 +3298,252 @@ footer#site-footer,
   }
 
   .footer-main-container {
-    padding-top: 36px;
-    padding-bottom: 48px;
+    padding-top: 48px;
+    padding-bottom: 0;
+    padding-inline: 20px;
   }
 
   .footer-grid {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 0;
   }
 
+  /* 1. Brand block (centred) */
+  .footer-col--brand {
+    align-items: center;
+    text-align: center;
+    gap: 0;
+  }
+
+  .footer-brand-tagline {
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(255, 247, 242, 0.82);
+    max-width: 300px;
+    margin-top: 12px;
+  }
+
+  .footer-mobile-wa-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 360px;
+    height: 52px;
+    margin-top: 24px;
+    border-radius: 999px;
+    background-color: #FFF7F2;
+    color: #572E2E;
+    font-family: var(--font-jost);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  }
+
+  .footer-social-row {
+    margin-top: 20px;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .footer-social-link {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255, 247, 242, 0.25) !important;
+    padding: 0 !important;
+  }
+
+  .footer-social-link svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* 2. Accordion link sections */
+  .footer-col--cats,
+  .footer-col--help,
+  .footer-col--company {
+    gap: 0;
+    border-bottom: 1px solid rgba(255, 247, 242, 0.12);
+  }
+
+  .footer-col--cats {
+    margin-top: 40px;
+    border-top: 1px solid rgba(255, 247, 242, 0.12);
+  }
+
+  .footer-col-heading {
+    display: none;
+  }
+
+  .footer-accordion-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 56px;
+    padding: 0;
+    background: none;
+    border: none;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 18px;
+    color: #FFF7F2;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .footer-accordion-chevron {
+    flex-shrink: 0;
+    transition: transform 200ms ease;
+  }
+
+  .footer-accordion-chevron.is-open {
+    transform: rotate(180deg);
+  }
+
+  .footer-accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 250ms ease;
+  }
+
+  .footer-accordion-panel.is-open {
+    grid-template-rows: 1fr;
+  }
+
+  .footer-accordion-inner {
+    display: block;
+    overflow: hidden;
+  }
+
+  .footer-accordion-panel.is-open .footer-accordion-inner {
+    padding: 4px 0 20px;
+  }
+
+  .footer-cats-all {
+    margin-bottom: 8px;
+  }
+
+  .footer-cats-subgrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+  }
+
+  .footer-cats-col,
+  .footer-link-list {
+    gap: 2px;
+  }
+
+  .footer-link {
+    font-size: 15px;
+    color: rgba(255, 247, 242, 0.82);
+    min-height: 40px;
+  }
+
+  .footer-link--all {
+    font-weight: 600;
+    color: #FFF7F2;
+  }
+
+  /* 3. "Get in touch" info card */
+  .footer-col--contact {
+    margin-top: 32px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    padding: 20px;
+    gap: 0;
+  }
+
+  .footer-contact-items {
+    gap: 14px;
+    margin-top: 0;
+  }
+
+  .footer-contact-link--mobile-only {
+    display: inline-flex;
+  }
+
+  .footer-contact-link,
+  .footer-delivering-line {
+    font-size: 15px;
+    color: #FFF7F2;
+    min-height: 0;
+  }
+
+  .footer-delivery-note {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 247, 242, 0.10);
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255, 247, 242, 0.78);
+  }
+
+  /* 5. Hide watermark */
   .footer-watermark {
-    font-size: clamp(3.5rem, 20vw, 6.5rem);
-    bottom: 84px;
-    z-index: 0;
+    display: none;
+  }
+
+  /* 4. Bottom bar */
+  .footer-bottom-bar {
+    margin-top: 32px;
+    border-top: 1px solid rgba(255, 247, 242, 0.12);
+    padding: 20px 0;
+  }
+
+  .footer-bottom-bar .container {
+    padding-inline: 20px;
   }
 
   .footer-bottom-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .footer-bottom-copy {
+    font-size: 13px;
+    color: rgba(255, 247, 242, 0.78);
+  }
+
+  .footer-bottom-rights,
+  .footer-privacy-desktop {
+    display: none;
+  }
+
+  .footer-privacy-mobile {
+    display: inline;
   }
 
   .footer-bottom-links {
-    flex-wrap: wrap;
-    gap: 16px;
+    gap: 8px;
+  }
+
+  .footer-bottom-sep {
+    display: inline;
+    color: rgba(255, 247, 242, 0.65);
+    font-size: 13px;
+  }
+
+  .footer-bottom-link {
+    font-size: 13px;
+    color: rgba(255, 247, 242, 0.85);
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-accordion-chevron,
+    .footer-accordion-panel {
+      transition: none;
+    }
   }
 
   /* Mobile Floating Bottom Navigation (4-icon Pill + Separate Menu Circle) */
