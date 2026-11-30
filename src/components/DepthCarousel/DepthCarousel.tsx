@@ -77,8 +77,15 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
   const count = data.length;
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const overlayRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767.98px)').matches : false
+  );
+  const isMobileRef = useRef(isMobile);
+  isMobileRef.current = isMobile;
 
   const posRef = useRef(0);
   const focusRef = useRef(0);
@@ -102,13 +109,16 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
 
   const dragRef = useRef<{
     x: number;
+    y: number;
     startPos: number;
     lastX: number;
     lastT: number;
+    startT: number;
     v: number;
     moved: boolean;
     id: number;
   } | null>(null);
+  const lastSwipeAtRef = useRef(0);
   const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const reducedRef = useRef(false);
@@ -135,6 +145,55 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
     const cfg = cfgRef.current;
     const n = cfg.count;
     if (!n) return;
+
+    if (isMobileRef.current) {
+      const center = Math.round(pos);
+      for (let i = 0; i < n; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+
+        let d = i - center;
+        if (cfg.loop && n > 1) {
+          d = ((d % n) + n) % n;
+          if (d > n / 2) d -= n;
+        }
+
+        const absD = Math.abs(d);
+        const sign = d < 0 ? -1 : 1;
+
+        if (absD === 0) {
+          el.style.transform =
+            'translate(-50%, -50%) translateX(0%) translateY(0%) scale(1) rotateY(0deg)';
+          el.style.zIndex = '5';
+          el.style.filter = 'blur(0px) brightness(1)';
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+        } else if (absD === 1) {
+          el.style.transform = `translate(-50%, -50%) translateX(${sign * 58}%) translateY(4%) scale(0.86) rotateY(${-sign * 28}deg)`;
+          el.style.zIndex = '4';
+          el.style.filter = 'blur(1.5px) brightness(0.75)';
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+        } else if (absD === 2) {
+          el.style.transform = `translate(-50%, -50%) translateX(${sign * 95}%) translateY(8%) scale(0.74) rotateY(${-sign * 38}deg)`;
+          el.style.zIndex = '3';
+          el.style.filter = 'blur(3px) brightness(0.55)';
+          el.style.opacity = '0.7';
+          el.style.pointerEvents = 'auto';
+        } else {
+          el.style.transform = `translate(-50%, -50%) translateX(${sign * 110}%) translateY(8%) scale(0.68) rotateY(${-sign * 38}deg)`;
+          el.style.zIndex = '1';
+          el.style.filter = 'blur(3px) brightness(0.55)';
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        }
+
+        const ov = overlayRefs.current[i];
+        if (ov) ov.style.opacity = '';
+      }
+      return;
+    }
+
     const dir = cfg.tiltDirection === 'left' ? -1 : 1;
     const sc = scaleRef.current;
 
@@ -211,6 +270,15 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
       const n = cfg.count;
       if (!n) return;
       const idx = cfg.loop ? ((rawIndex % n) + n) % n : clamp(rawIndex, 0, n - 1);
+
+      if (isMobileRef.current) {
+        posRef.current = idx;
+        focusRef.current = idx;
+        setActive(idx);
+        layout(idx);
+        return;
+      }
+
       let delta = idx - posRef.current;
       if (cfg.loop && n > 1) {
         delta = ((delta % n) + n) % n;
@@ -228,9 +296,29 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
   const navigateBy = useCallback((step: number) => setFocus(focusRef.current + step, true), [setFocus]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767.98px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      setIsMobile(e.matches);
+    };
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    tweenRef.current?.kill();
+    if (isMobile) {
+      posRef.current = focusRef.current;
+    }
+    layout(posRef.current);
+  }, [isMobile, layout]);
+
+  useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const ro = new ResizeObserver(entries => {
+      if (isMobileRef.current) return;
       const w = entries[0].contentRect.width;
       const cfg = cfgRef.current;
       const needed = cfg.cardWidth + Math.abs(cfg.spread) * 2.5 + 120;
@@ -246,6 +334,7 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
     const el = rootRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if (isMobileRef.current) return;
       const cfg = cfgRef.current;
       if (cfg.count < 2) return;
       const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey;
@@ -270,12 +359,30 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
   const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const cfg = cfgRef.current;
     if (cfg.count < 2 || e.button !== 0) return;
+    if (isMobileRef.current) {
+      const now = performance.now();
+      dragRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        startPos: posRef.current,
+        lastX: e.clientX,
+        lastT: now,
+        startT: now,
+        v: 0,
+        moved: false,
+        id: e.pointerId
+      };
+      return;
+    }
     tweenRef.current?.kill();
+    const now = performance.now();
     dragRef.current = {
       x: e.clientX,
+      y: e.clientY,
       startPos: posRef.current,
       lastX: e.clientX,
-      lastT: performance.now(),
+      lastT: now,
+      startT: now,
       v: 0,
       moved: false,
       id: e.pointerId
@@ -286,6 +393,14 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
     (e: React.PointerEvent<HTMLDivElement>) => {
       const drag = dragRef.current;
       if (!drag) return;
+      if (isMobileRef.current) {
+        const dx = e.clientX - drag.x;
+        const dy = e.clientY - drag.y;
+        if (!drag.moved && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          drag.moved = true;
+        }
+        return;
+      }
       const cfg = cfgRef.current;
       const stepPx = Math.max(cfg.cardWidth * 0.55 * scaleRef.current, 40);
       const dx = e.clientX - drag.x;
@@ -307,22 +422,39 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
     [layout]
   );
 
-  const onPointerEnd = useCallback(() => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const wasMoved = drag.moved;
-    if (wasMoved) {
-      try {
-        rootRef.current?.releasePointerCapture(drag.id);
-      } catch (_) { }
-    }
-    dragRef.current = null;
-    if (!wasMoved) return;
-    const cfg = cfgRef.current;
-    const stepPx = Math.max(cfg.cardWidth * 0.55 * scaleRef.current, 40);
-    const projected = posRef.current - (drag.v * 180) / stepPx;
-    setFocus(Math.round(projected), true);
-  }, [setFocus]);
+  const onPointerEnd = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+
+      if (isMobileRef.current) {
+        const dx = e.clientX - drag.x;
+        const dy = e.clientY - drag.y;
+        const dt = Math.max(performance.now() - drag.startT, 1);
+        const vx = dx / dt;
+        dragRef.current = null;
+        if (Math.abs(dx) > Math.abs(dy) && (Math.abs(dx) >= 40 || (Math.abs(dx) >= 18 && Math.abs(vx) > 0.35))) {
+          lastSwipeAtRef.current = performance.now();
+          navigateBy(dx < 0 ? 1 : -1);
+        }
+        return;
+      }
+
+      const wasMoved = drag.moved;
+      if (wasMoved) {
+        try {
+          rootRef.current?.releasePointerCapture(drag.id);
+        } catch (_) { }
+      }
+      dragRef.current = null;
+      if (!wasMoved) return;
+      const cfg = cfgRef.current;
+      const stepPx = Math.max(cfg.cardWidth * 0.55 * scaleRef.current, 40);
+      const projected = posRef.current - (drag.v * 180) / stepPx;
+      setFocus(Math.round(projected), true);
+    },
+    [navigateBy, setFocus]
+  );
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -353,7 +485,7 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
     reducedRef.current =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!autoplay || reducedRef.current || count < 2) return;
+    if (!autoplay || isMobile || reducedRef.current || count < 2) return;
     const root = rootRef.current;
     const wrap = root?.parentElement;
     let hovered = false;
@@ -403,7 +535,7 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
       wrap?.removeEventListener('focusin', onFocusIn);
       wrap?.removeEventListener('focusout', onFocusOut);
     };
-  }, [autoplay, autoplayDelay, count, navigateBy]);
+  }, [autoplay, autoplayDelay, count, isMobile, navigateBy]);
 
   useEffect(() => {
     layout(posRef.current);
@@ -424,9 +556,9 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
         ref={rootRef}
         className="rb-depth-carousel"
         style={{ '--dc-perspective': `${perspective}px` } as React.CSSProperties}
-        role="group"
+        role="region"
         aria-roledescription="carousel"
-        aria-label="Category Carousel"
+        aria-label="Gift categories"
         tabIndex={0}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -434,21 +566,38 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
         onPointerCancel={onPointerEnd}
         onKeyDown={onKeyDown}
       >
-        <div className="rb-depth-carousel__stage">
+        <div className="rb-depth-carousel__stage" ref={stageRef}>
           {data.map((cat, i) => {
             const isCardActive = active === i;
             return (
-              <div
+              <Link
                 key={cat.slug}
+                to={`/collections?category=${cat.slug}`}
+                draggable={false}
                 className={`rb-depth-carousel__card depth-card ${isCardActive ? 'is-active' : ''}`}
                 ref={el => {
                   cardRefs.current[i] = el;
                 }}
-                style={{ width: cardWidth, height: cardHeight, borderRadius: radius }}
+                style={isMobile ? undefined : { width: cardWidth, height: cardHeight, borderRadius: radius }}
                 aria-roledescription="slide"
                 aria-label={`${cat.label}, ${cat.countText.toLowerCase()}`}
                 aria-hidden={!isCardActive}
-                onClick={() => onCardClick(i, cat.slug)}
+                tabIndex={isCardActive ? 0 : -1}
+                onClick={e => {
+                  if (performance.now() - lastSwipeAtRef.current < 250) {
+                    e.preventDefault();
+                    return;
+                  }
+                  if (!isMobile) {
+                    e.preventDefault();
+                    onCardClick(i, cat.slug);
+                    return;
+                  }
+                  if (!isCardActive) {
+                    e.preventDefault();
+                    setFocus(i, true);
+                  }
+                }}
               >
                 <div className="depth-card__placeholder" style={{ background: cat.bgGrad }}>
                   <div className="depth-card__faint-icon">
@@ -493,7 +642,7 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
                     </svg>
                   </span>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -507,7 +656,7 @@ export const DepthCarousel: React.FC<DepthCarouselProps> = ({
               type="button"
               role="tab"
               aria-selected={active === i}
-              aria-label={`Go to ${cat.label}`}
+              aria-label={`Go to slide ${i + 1}`}
               className={`rb-depth-carousel__dot${active === i ? ' is-active' : ''}`}
               onClick={() => setFocus(i, true)}
             />

@@ -1051,7 +1051,20 @@
     flex-shrink: 1;
   }
 
-  .categories__title,
+  .categories__title {
+    font-size: clamp(22px, 6.1vw, 30px);
+    white-space: nowrap;
+    gap: 12px;
+    max-width: 100%;
+  }
+
+  .categories__title::before,
+  .categories__title::after {
+    width: clamp(12px, 4vw, 32px);
+    flex-shrink: 1;
+    background-color: rgba(255, 247, 242, 0.45);
+  }
+
   .how-it-works__title {
     font-size: clamp(1.85rem, 7.5vw, 2.5rem);
   }
@@ -1073,14 +1086,18 @@
 
   /* Categories */
   .categories-section {
-    padding: 48px 0 56px;
+    padding: 48px 0;
   }
 
   .categories__header {
     margin-bottom: 28px;
   }
 
-  .categories__eyebrow,
+  .categories__eyebrow {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
   .how-it-works__eyebrow {
     font-size: 12px;
   }
