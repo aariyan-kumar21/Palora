@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useUI } from '../../context/UIContext';
 import { useCart } from '../../context/CartContext';
 import { useSaved } from '../../context/SavedContext';
@@ -6,10 +7,13 @@ import { prefetchSearchPanel } from '../SearchPanel/SearchPanelLazy';
 import { Icon } from '../Icon/Icon';
 
 export const MobileBottomNav: React.FC = () => {
-  const { activePanel, togglePanel } = useUI();
+  const { activePanel, togglePanel, closePanel } = useUI();
   const { totalCount, badgeBump } = useCart();
   const { savedCount } = useSaved();
+  const location = useLocation();
 
+  const isHomePage = location.pathname === '/' || location.pathname === '/index.html';
+  const isHomeActive = isHomePage && activePanel === null;
   const isSearchOpen = activePanel === 'search';
   const isSavedOpen = activePanel === 'saved';
   const isCartOpen = activePanel === 'cart';
@@ -18,6 +22,20 @@ export const MobileBottomNav: React.FC = () => {
   return (
     <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
       <div className="mobile-bottom-nav__pill">
+        <Link
+          to="/"
+          className={`mobile-bottom-nav__item ${isHomeActive ? 'is-active' : ''}`}
+          aria-label="Home"
+          aria-current={isHomePage ? 'page' : undefined}
+          onClick={() => {
+            if (activePanel !== null) closePanel();
+          }}
+        >
+          <span className="mobile-bottom-nav__icon-wrap">
+            <Icon name="house" size={22} strokeWidth={1.6} />
+          </span>
+        </Link>
+
         <button
           type="button"
           className={`mobile-bottom-nav__item ${isSavedOpen ? 'is-active' : ''}`}
@@ -26,7 +44,7 @@ export const MobileBottomNav: React.FC = () => {
           onClick={() => togglePanel('saved')}
         >
           <span className="mobile-bottom-nav__icon-wrap">
-            <Icon name="heart" size={24} strokeWidth={1.6} />
+            <Icon name="heart" size={22} strokeWidth={1.6} />
             {savedCount > 0 && (
               <span className="mobile-bottom-nav__badge">{savedCount}</span>
             )}
@@ -44,7 +62,7 @@ export const MobileBottomNav: React.FC = () => {
           onClick={() => togglePanel('search')}
         >
           <span className="mobile-bottom-nav__icon-wrap">
-            <Icon name="search-nav" size={24} strokeWidth={1.6} />
+            <Icon name="search-nav" size={22} strokeWidth={1.6} />
           </span>
         </button>
 
@@ -56,7 +74,7 @@ export const MobileBottomNav: React.FC = () => {
           onClick={() => togglePanel('cart')}
         >
           <span className="mobile-bottom-nav__icon-wrap">
-            <Icon name="bag" size={24} strokeWidth={1.6} />
+            <Icon name="bag" size={22} strokeWidth={1.6} />
             {totalCount > 0 && (
               <span className={`mobile-bottom-nav__badge ${badgeBump ? 'bump' : ''}`}>
                 {totalCount}
