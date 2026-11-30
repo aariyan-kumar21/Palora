@@ -9,10 +9,14 @@ export const PersonalizeBanner: React.FC = () => {
         <AnimatedContent distance={66} duration={0.85} stagger={0.1} threshold={0.1} once={false}>
           <div className="callout">
           <div className="callout__text">
+            <span className="callout__eyebrow">MADE JUST FOR THEM</span>
             <h2 id="personalize-title">Make It Truly Yours</h2>
-            <p>
+            <p className="callout__body-desktop">
               Add names, messages, colors and more to<br />
               create a gift as unique as your bond.
+            </p>
+            <p className="callout__body-mobile">
+              Add names, photos, colours or a handwritten message, and we&apos;ll craft a gift as unique as your bond.
             </p>
             <Link className="callout__btn" to="/collections">
               Start Personalizing{' '}
@@ -33,9 +37,22 @@ export const PersonalizeBanner: React.FC = () => {
             </Link>
           </div>
           <div className="callout__media">
+            <span className="callout__badge">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M8 0 9.8 6.2 16 8l-6.2 1.8L8 16l-1.8-6.2L0 8l6.2-1.8Z" />
+              </svg>
+              Free personalisation
+            </span>
             <img
               src="/assets/personalization.jpg"
-              alt="Gift tag with the Palora monogram on a burgundy ribbon"
+              alt="Handmade gift box with ribbon, candle and flowers"
               loading="lazy"
               decoding="async"
               onError={e => {
