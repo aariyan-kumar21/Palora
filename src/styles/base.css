@@ -2133,6 +2133,15 @@ aside#cartModal.is-open,
   backdrop-filter: blur(2px);
 }
 
+.quickview__backdrop,
+.quickview__handle {
+  display: none;
+}
+
+.quickview__sheet {
+  display: contents;
+}
+
 .quickview__inner {
   position: relative;
   padding: 40px;
@@ -3222,20 +3231,92 @@ footer#site-footer,
     z-index: 5;
   }
 
-  /* Quick View (Phone: bottom sheet with sticky action bar) */
+  /* Quick View (Phone: bottom sheet with drag handle, swipe-to-close & sticky action bar) */
   .quickview {
-    margin: auto 0 0 0;
+    margin: 0;
+    padding: 0;
+    position: fixed;
+    inset: 0;
     width: 100vw;
     width: 100dvw;
     max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  .quickview::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .quickview__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(87, 46, 46, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 0;
+  }
+
+  .quickview__sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
     max-height: 92dvh;
+    background: #FAF0E9;
     border-radius: 20px 20px 0 0;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 -12px 40px rgba(87, 46, 46, 0.25);
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .quickview__handle {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 10px;
+    height: 28px;
+    width: 100%;
+    flex-shrink: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .quickview__handle-bar {
+    display: block;
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background-color: rgba(106, 31, 44, 0.25);
+  }
+
+  .quickview__close {
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    z-index: 6;
   }
 
   .quickview__inner {
-    padding: 20px 16px 0;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 16px 0;
   }
 
   .quickview__grid {
@@ -3540,6 +3621,7 @@ footer#site-footer,
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     .footer-accordion-chevron,
     .footer-accordion-panel {
       transition: none;
