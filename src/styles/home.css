@@ -39,8 +39,8 @@
 
 .hero-mobile-slider,
 .hero-mobile-top-scrim,
-.hero-mobile-bottom-scrim,
-.hero-mobile-controls {
+.hero-mobile-glass,
+.hero-mobile-editorial {
   display: none;
 }
 
@@ -1073,17 +1073,8 @@
     -webkit-user-drag: none;
   }
 
-  @keyframes heroSlideZoom {
-    from {
-      transform: scale(1);
-    }
-    to {
-      transform: scale(1.06);
-    }
-  }
-
   .hero-mobile-slide__img.is-zooming {
-    animation: heroSlideZoom 4500ms linear forwards;
+    animation: none;
   }
 
   .hero-mobile-top-scrim {
@@ -1095,39 +1086,7 @@
     z-index: 2;
   }
 
-  .hero-mobile-bottom-scrim {
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      rgba(251, 241, 236, 0.96) 0%,
-      rgba(251, 241, 236, 0.85) 35%,
-      rgba(251, 241, 236, 0) 65%
-    );
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .hero__content {
-    position: absolute;
-    left: 20px;
-    right: 20px;
-    bottom: calc(112px + env(safe-area-inset-bottom));
-    width: auto;
-    padding: 0;
-    z-index: 4;
-  }
-
-  .hero-mobile-controls {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-
-  @keyframes heroPillFadeIn {
+  @keyframes heroGlassFade {
     from {
       opacity: 0;
     }
@@ -1136,144 +1095,188 @@
     }
   }
 
-  .hero-mobile-product-pill {
-    display: inline-flex;
-    align-items: center;
-    background: rgba(255, 253, 248, 0.9);
-    color: #5A1623;
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-family: var(--font-jost);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.2;
-    text-decoration: none;
-    box-shadow: 0 2px 8px rgba(90, 22, 35, 0.1);
-    animation: heroPillFadeIn 300ms ease;
-  }
-
-  .hero-mobile-progress-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-  }
-
-  .hero-mobile-bars {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-  }
-
-  .hero-mobile-bar {
-    position: relative;
-    flex: 1;
-    height: 2px;
-    min-width: 0;
-    min-height: 0;
-    border-radius: 999px;
-    background: rgba(90, 22, 35, 0.2);
-    border: none;
-    padding: 0;
-    overflow: hidden;
-    cursor: pointer;
-  }
-
-  .hero-mobile-bar::after {
-    content: '';
-    position: absolute;
-    inset: -12px 0;
-  }
-
-  .hero-mobile-bar__fill {
+  .hero-mobile-glass {
     display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 999px;
-    background: #5A1623;
-    transform-origin: left center;
-    transform: scaleX(0);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 55%;
+    pointer-events: none;
+    z-index: 2;
+    animation: heroGlassFade 600ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
 
-  .hero-mobile-bar.is-completed .hero-mobile-bar__fill {
-    transform: scaleX(1);
+  .hero-mobile-glass__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
 
-  @keyframes heroBarFill {
-    from {
-      transform: scaleX(0);
+  .hero-mobile-glass__layer--soft {
+    -webkit-backdrop-filter: blur(4px) saturate(1.05);
+    backdrop-filter: blur(4px) saturate(1.05);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+  }
+
+  .hero-mobile-glass__layer--mid {
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.1);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 82%);
+    mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 82%);
+  }
+
+  .hero-mobile-glass__layer--deep {
+    background: rgba(251, 241, 236, 0.62);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 62%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, #000 62%, transparent 100%);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .hero-mobile-glass__layer--soft,
+    .hero-mobile-glass__layer--mid {
+      display: none;
     }
-    to {
-      transform: scaleX(1);
+
+    .hero-mobile-glass__layer--deep {
+      background: linear-gradient(
+        to top,
+        rgba(251, 241, 236, 0.97) 0%,
+        rgba(251, 241, 236, 0.92) 45%,
+        rgba(251, 241, 236, 0) 100%
+      );
+      -webkit-mask-image: none;
+      mask-image: none;
     }
-  }
-
-  .hero-mobile-bar.is-active .hero-mobile-bar__fill {
-    animation: heroBarFill 4500ms linear forwards;
-  }
-
-  .hero-mobile-bar.is-active .hero-mobile-bar__fill.is-paused {
-    animation-play-state: paused;
-  }
-
-  .hero-mobile-pause-btn {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 50%;
-    background: rgba(255, 253, 248, 0.78);
-    color: #5A1623;
-    border: 1px solid rgba(90, 22, 35, 0.14);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    padding: 0;
   }
 
   .hero__text-inner {
-    padding-top: 0;
-    max-width: 100%;
+    display: none;
   }
 
-  .hero__eyebrow-wrap {
-    gap: 10px;
-    margin-bottom: 10px;
+  .hero__content {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: calc(120px + env(safe-area-inset-bottom));
+    width: auto;
+    padding: 0;
+    z-index: 4;
   }
 
-  .hero__eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.16em;
+  .hero-mobile-editorial {
+    display: block;
+    text-align: left;
+    color: #4A1622;
   }
 
-  .hero__eyebrow-line {
-    width: 28px;
+  @keyframes heroEdRise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  .hero-heading {
-    font-size: clamp(30px, 9vw, 38px);
-    line-height: 1.05;
-    margin-bottom: 10px;
+  @keyframes heroHairlineGrow {
+    from {
+      width: 0;
+      opacity: 0;
+    }
+    to {
+      width: 40px;
+      opacity: 1;
+    }
   }
 
-  .hero-subtext {
-    font-size: 15px;
-    line-height: 1.5;
-    margin-bottom: 14px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .hero__cta {
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    min-height: 44px;
+  .hero-mobile-ed-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
     gap: 12px;
+    animation: heroEdRise 700ms cubic-bezier(0.22, 0.61, 0.36, 1) 250ms both;
+  }
+
+  .hero-mobile-ed-eyebrow-text {
+    font-family: var(--font-jost);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(74, 22, 34, 0.85);
+  }
+
+  .hero-mobile-ed-hairline {
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: rgba(74, 22, 34, 0.5);
+    animation: heroHairlineGrow 700ms cubic-bezier(0.22, 0.61, 0.36, 1) 250ms both;
+  }
+
+  .hero-mobile-ed-headline {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(38px, 11vw, 46px);
+    line-height: 1.0;
+    letter-spacing: -0.015em;
+    color: #4A1622;
+    text-shadow: 0 1px 12px rgba(251, 241, 236, 0.6);
+    margin: 14px 0 0;
+    animation: heroEdRise 700ms cubic-bezier(0.22, 0.61, 0.36, 1) 370ms both;
+  }
+
+  .hero-mobile-ed-headline em {
+    font-weight: 500;
+    font-style: italic;
+  }
+
+  .hero-mobile-ed-subline {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: rgba(74, 22, 34, 0.85);
+    max-width: 300px;
+    margin: 12px 0 0;
+    animation: heroEdRise 700ms cubic-bezier(0.22, 0.61, 0.36, 1) 490ms both;
+  }
+
+  .hero-mobile-ed-cta-wrap {
+    margin-top: 24px;
+    animation: heroEdRise 700ms cubic-bezier(0.22, 0.61, 0.36, 1) 610ms both;
+  }
+
+  .hero-mobile-ed-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 44px;
+    padding: 12px 0;
+    color: #4A1622;
+    font-family: var(--font-jost);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .hero-mobile-ed-cta svg {
+    flex-shrink: 0;
+    transition: transform 200ms ease;
+  }
+
+  .hero-mobile-ed-cta:active svg,
+  .hero-mobile-ed-cta:hover svg {
+    transform: translateX(6px);
   }
 
   /* Benefits Strip: hidden on smaller screens */
@@ -1512,13 +1515,13 @@
   .hero-mobile-slide.is-exit-next,
   .hero-mobile-slide.is-exit-prev,
   .hero-mobile-slide__img.is-zooming,
-  .hero-mobile-product-pill,
-  .hero-mobile-bar.is-active .hero-mobile-bar__fill {
+  .hero-mobile-glass,
+  .hero-mobile-ed-eyebrow,
+  .hero-mobile-ed-hairline,
+  .hero-mobile-ed-headline,
+  .hero-mobile-ed-subline,
+  .hero-mobile-ed-cta-wrap {
     animation: none;
-  }
-
-  .hero-mobile-bar.is-active .hero-mobile-bar__fill {
-    transform: scaleX(1);
   }
 }
 

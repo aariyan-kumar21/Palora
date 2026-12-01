@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom';
 
 interface HeroSlide {
   slug: string;
-  label: string;
   alt: string;
-  to: string;
   width: number;
   height: number;
 }
@@ -13,25 +11,19 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     slug: 'penguin-keychain',
-    label: 'Penguin keychain',
     alt: 'Crochet penguin keychain with a gold ring',
-    to: '/collections?category=keychains',
     width: 959,
     height: 1024
   },
   {
     slug: 'sunflower-keychain',
-    label: 'Sunflower keychain',
     alt: 'Crochet sunflower keychain with a pearl strap',
-    to: '/collections?category=keychains',
     width: 960,
     height: 1024
   },
   {
     slug: 'bouquet-keychain',
-    label: 'Bouquet keychains',
     alt: 'Three crochet flower bouquet keychains: daisy, tulip and sunflower',
-    to: '/collections?category=keychains',
     width: 962,
     height: 1024
   }
@@ -58,7 +50,6 @@ export const Hero: React.FC = () => {
     tick: number;
   }>({ active: 0, prev: null, dir: 1, tick: 0 });
 
-  const [userPaused, setUserPaused] = useState(false);
   const [isTouching, setIsTouching] = useState(false);
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(() =>
@@ -158,7 +149,7 @@ export const Hero: React.FC = () => {
   }, []);
 
   const isAutoplayActive =
-    isMobile && !reducedMotion && !userPaused && !isTouching && inView && tabVisible && !cooldownPaused;
+    isMobile && !reducedMotion && !isTouching && inView && tabVisible && !cooldownPaused;
 
   useEffect(() => {
     if (!isAutoplayActive) return;
@@ -210,8 +201,6 @@ export const Hero: React.FC = () => {
     }
   };
 
-  const activeSlide = HERO_SLIDES[slideState.active];
-
   return (
     <section
       ref={heroRef}
@@ -254,7 +243,7 @@ export const Hero: React.FC = () => {
               <picture>
                 <source srcSet={`/images/hero/${slide.slug}.webp`} type="image/webp" />
                 <img
-                  className={`hero-mobile-slide__img${isActive && !userPaused && !reducedMotion ? ' is-zooming' : ''}`}
+                  className={`hero-mobile-slide__img${isActive && !reducedMotion ? ' is-zooming' : ''}`}
                   src={`/images/hero/${slide.slug}.jpg`}
                   alt={slide.alt}
                   width={slide.width}
@@ -269,9 +258,13 @@ export const Hero: React.FC = () => {
         })}
       </div>
 
-      {/* Mobile-only top and bottom legibility scrims */}
+      {/* Mobile-only top legibility scrim and progressive frosted-glass layer */}
       <div className="hero-mobile-top-scrim" aria-hidden="true" />
-      <div className="hero-mobile-bottom-scrim" aria-hidden="true" />
+      <div className="hero-mobile-glass" aria-hidden="true">
+        <div className="hero-mobile-glass__layer hero-mobile-glass__layer--soft" />
+        <div className="hero-mobile-glass__layer hero-mobile-glass__layer--mid" />
+        <div className="hero-mobile-glass__layer hero-mobile-glass__layer--deep" />
+      </div>
 
       {/* Vertical Scroll Down Indicator (Desktop/Tablet) */}
       <a
@@ -314,68 +307,53 @@ export const Hero: React.FC = () => {
       />
 
       <div className="hero__content">
-        {/* Mobile-only product label pill & story-style progress bars */}
-        <div className="hero-mobile-controls">
-          <Link
-            key={activeSlide.slug}
-            to={activeSlide.to}
-            className="hero-mobile-product-pill"
+        {/* Mobile-only editorial content block */}
+        <div className="hero-mobile-editorial">
+          <div className="hero-mobile-ed-eyebrow">
+            <span className="hero-mobile-ed-eyebrow-text">HANDMADE IN INDIA</span>
+            <span className="hero-mobile-ed-hairline" aria-hidden="true" />
+          </div>
+
+          <h1
+            className="hero-mobile-ed-headline"
+            id={isMobile ? 'hero-title' : undefined}
           >
-            {activeSlide.label}
-          </Link>
+            Made by hand,<br />
+            <em>meant for them.</em>
+          </h1>
 
-          <div className="hero-mobile-progress-row">
-            <div className="hero-mobile-bars">
-              {HERO_SLIDES.map((slide, i) => {
-                const isBarActive = i === slideState.active;
-                const isCompleted = i < slideState.active;
-                return (
-                  <button
-                    key={slide.slug}
-                    type="button"
-                    className={`hero-mobile-bar${isBarActive ? ' is-active' : ''}${isCompleted ? ' is-completed' : ''}`}
-                    aria-label={`Show slide ${i + 1} of 3`}
-                    aria-current={isBarActive ? 'true' : undefined}
-                    onClick={() => {
-                      goToSlide(i, i >= slideState.active ? 1 : -1);
-                      triggerInteractionCooldown();
-                    }}
-                  >
-                    <span
-                      key={isBarActive ? `fill-${slideState.tick}` : `static-${i}`}
-                      className={`hero-mobile-bar__fill${!isAutoplayActive && isBarActive ? ' is-paused' : ''}`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
+          <p className="hero-mobile-ed-subline">
+            Crochet keepsakes &amp; personalised gifts, made to order.
+          </p>
 
-            <button
-              type="button"
-              className="hero-mobile-pause-btn"
-              aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
-              onClick={() => setUserPaused(prev => !prev)}
-            >
-              {userPaused ? (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              ) : (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="6" y="5" width="4" height="14" rx="1" />
-                  <rect x="14" y="5" width="4" height="14" rx="1" />
-                </svg>
-              )}
-            </button>
+          <div className="hero-mobile-ed-cta-wrap">
+            <Link className="hero-mobile-ed-cta" to="/collections">
+              <span>EXPLORE OUR COLLECTIONS</span>
+              <svg
+                width="48"
+                height="12"
+                viewBox="0 0 48 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M1 6h45M41 1.5 46.5 6 41 10.5" />
+              </svg>
+            </Link>
           </div>
         </div>
 
+        {/* Desktop/Tablet content block */}
         <div className="hero__text-inner">
           <div className="hero__eyebrow-wrap">
             <span className="hero__eyebrow">THOUGHTFUL GIFTS FOR EVERY OCCASION</span>
             <span className="hero__eyebrow-line" aria-hidden="true" />
           </div>
-          <h1 className="hero-heading" id="hero-title">
+          <h1 className="hero-heading" id={!isMobile ? 'hero-title' : undefined}>
             MAKE EVERY<br />
             MOMENT<br />
             <em>SPECIAL.</em>
