@@ -125,7 +125,8 @@ body[data-page="catalogue"] .catalogue-main {
   white-space: nowrap;
   flex-wrap: nowrap;
   scroll-behavior: smooth;
-  scrollbar-width: none; /* Hide scrollbar for clean horizontal minus-scroll */
+  scrollbar-width: none;
+  /* Hide scrollbar for clean horizontal minus-scroll */
   -ms-overflow-style: none;
   padding: 8px 6px;
   cursor: grab;
@@ -639,7 +640,7 @@ body[data-page="catalogue"] .catalogue-main {
   height: 100%;
 }
 
-.catalogue-card-anim > .product-card--catalogue {
+.catalogue-card-anim>.product-card--catalogue {
   width: 100%;
 }
 
@@ -914,7 +915,7 @@ body[data-page="catalogue"] .catalogue-main {
     scroll-snap-type: x proximity;
   }
 
-  .collection-pills > * {
+  .collection-pills>* {
     scroll-snap-align: start;
   }
 
@@ -1041,13 +1042,14 @@ body[data-page="catalogue"] .catalogue-main {
 }
 
 @media (max-width: 767.98px) {
+
   html,
   body {
     overflow-x: clip;
   }
 
   body[data-page="catalogue"] .catalogue-main,
-  body[data-page="catalogue"] .catalogue-main > section,
+  body[data-page="catalogue"] .catalogue-main>section,
   .catalogue-banner,
   .catalogue-sticky-controls,
   .collection-pills-bar,
@@ -1343,6 +1345,7 @@ body[data-page="catalogue"] .catalogue-main {
     0% {
       background-position: -200% 0;
     }
+
     100% {
       background-position: 200% 0;
     }
@@ -1622,6 +1625,7 @@ body[data-page="catalogue"] .catalogue-main {
 }
 
 @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+
   .product-card--catalogue,
   .product-card--catalogue:active {
     transform: none;
@@ -1675,6 +1679,7 @@ body[data-page="catalogue"] .catalogue-main {
 }
 
 @media (min-width: 1920px) {
+
   .catalogue-banner__inner,
   .catalogue-wrap {
     max-width: 1680px;

@@ -906,75 +906,75 @@ export const CollectionsPage: React.FC = () => {
               </button>
 
               <div ref={sortWrapRef} className="custom-sort-wrap" id="customSortWrap">
-              <button
-                type="button"
-                className="custom-sort-trigger"
-                aria-haspopup="listbox"
-                aria-expanded={isSortOpen}
-                aria-label="Sort products"
-                onClick={() => setIsSortOpen(prev => !prev)}
-              >
-                <span className="custom-sort-label">Sort by:</span>
-                <span className="custom-sort-current">{SORT_LABELS[sort]}</span>
-                <svg
-                  className="custom-sort-chevron"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                <button
+                  type="button"
+                  className="custom-sort-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded={isSortOpen}
+                  aria-label="Sort products"
+                  onClick={() => setIsSortOpen(prev => !prev)}
                 >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
+                  <span className="custom-sort-label">Sort by:</span>
+                  <span className="custom-sort-current">{SORT_LABELS[sort]}</span>
+                  <svg
+                    className="custom-sort-chevron"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
 
-              <div
-                className={`custom-sort-dropdown ${isSortOpen ? 'is-open' : ''}`}
-                role="listbox"
-                aria-label="Sort options"
-                aria-hidden={!isSortOpen}
-              >
-                {DESKTOP_SORT_OPTIONS.map(key => {
-                  const isSelected = sort === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`custom-sort-item ${isSelected ? 'is-selected' : ''}`}
-                      role="option"
-                      aria-selected={isSelected}
-                      tabIndex={isSortOpen ? 0 : -1}
-                      onClick={() => {
-                        setSort(key);
-                        setIsSortOpen(false);
-                      }}
-                    >
-                      <span className="custom-sort-item-text">{SORT_LABELS[key]}</span>
-                      {isSelected && (
-                        <svg
-                          className="custom-sort-item-check"
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      )}
-                    </button>
-                  );
-                })}
+                <div
+                  className={`custom-sort-dropdown ${isSortOpen ? 'is-open' : ''}`}
+                  role="listbox"
+                  aria-label="Sort options"
+                  aria-hidden={!isSortOpen}
+                >
+                  {DESKTOP_SORT_OPTIONS.map(key => {
+                    const isSelected = sort === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`custom-sort-item ${isSelected ? 'is-selected' : ''}`}
+                        role="option"
+                        aria-selected={isSelected}
+                        tabIndex={isSortOpen ? 0 : -1}
+                        onClick={() => {
+                          setSort(key);
+                          setIsSortOpen(false);
+                        }}
+                      >
+                        <span className="custom-sort-item-text">{SORT_LABELS[key]}</span>
+                        {isSelected && (
+                          <svg
+                            className="custom-sort-item-check"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
             </div>
           </div>
 
