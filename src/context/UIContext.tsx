@@ -10,6 +10,7 @@ interface UIContextType {
   togglePanel: (panel: ActivePanel) => void;
   quickViewProduct: Product | null;
   quickViewTrigger: HTMLElement | null;
+  quickViewReturnPanel: ActivePanel;
   openQuickView: (product: Product, trigger?: HTMLElement | null) => void;
   closeQuickView: () => void;
   toastMessage: string | null;
@@ -22,36 +23,45 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [quickViewTrigger, setQuickViewTrigger] = useState<HTMLElement | null>(null);
+  const [quickViewReturnPanel, setQuickViewReturnPanel] = useState<ActivePanel>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const openPanel = useCallback((panel: ActivePanel) => {
+    setQuickViewReturnPanel(null);
     setActivePanel(panel);
   }, []);
 
   const closePanel = useCallback(() => {
+    setQuickViewReturnPanel(null);
     setActivePanel(prev => (prev === 'quickview' ? prev : null));
   }, []);
 
   const togglePanel = useCallback((panel: ActivePanel) => {
+    setQuickViewReturnPanel(null);
     setActivePanel(prev => (prev === panel ? null : panel));
   }, []);
 
-  const openQuickView = useCallback((product: Product, trigger?: HTMLElement | null) => {
-    setQuickViewProduct(product);
-    setQuickViewTrigger(trigger || null);
-    setActivePanel('quickview');
-  }, []);
+  const openQuickView = useCallback(
+    (product: Product, trigger?: HTMLElement | null) => {
+      setQuickViewReturnPanel(activePanel === 'saved' ? 'saved' : null);
+      setQuickViewProduct(product);
+      setQuickViewTrigger(trigger || null);
+      setActivePanel('quickview');
+    },
+    [activePanel]
+  );
 
   const closeQuickView = useCallback(() => {
     if (activePanel === 'quickview') {
-      setActivePanel(null);
+      setActivePanel(quickViewReturnPanel === 'saved' ? 'saved' : null);
     }
+    setQuickViewReturnPanel(null);
     setQuickViewProduct(null);
     if (quickViewTrigger) {
       quickViewTrigger.focus();
       setQuickViewTrigger(null);
     }
-  }, [activePanel, quickViewTrigger]);
+  }, [activePanel, quickViewReturnPanel, quickViewTrigger]);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -95,6 +105,7 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         togglePanel,
         quickViewProduct,
         quickViewTrigger,
+        quickViewReturnPanel,
         openQuickView,
         closeQuickView,
         toastMessage,

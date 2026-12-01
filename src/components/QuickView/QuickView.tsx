@@ -3,6 +3,7 @@ import { useUI } from '../../context/UIContext';
 import { useCart } from '../../context/CartContext';
 import { useSaved } from '../../context/SavedContext';
 import { SparkProvider, useSpark } from '../ClickSpark/SparkContext';
+import { BottomSheet, BottomSheetHandle } from '../BottomSheet/BottomSheet';
 import { PRODUCTS } from '../../data/products';
 
 const inrFormatter = new Intl.NumberFormat('en-IN');
@@ -224,256 +225,42 @@ const QuickViewContent: React.FC<QuickViewContentProps> = ({ onRequestClose, scr
 };
 
 export const QuickView: React.FC = () => {
-  const { activePanel, closeQuickView, quickViewProduct } = useUI();
+  const { activePanel, closeQuickView, quickViewProduct, quickViewReturnPanel } = useUI();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<BottomSheetHandle>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const closingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const rafRef = useRef<number>(0);
-  const dragRef = useRef<{
-    startX: number;
-    startY: number;
-    lastY: number;
-    lastT: number;
-    vy: number;
-    dragY: number;
-    fromHandle: boolean;
-    active: boolean;
-    lockedOut: boolean;
-  } | null>(null);
 
   const isOpen = activePanel === 'quickview' && quickViewProduct !== null;
-
-  const isMobileViewport = () =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 767.98px)').matches;
-
-  const isReducedMotion = () =>
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const animateClose = () => {
-    if (closingTimerRef.current) return;
-    const sheet = sheetRef.current;
-    const backdrop = backdropRef.current;
-
-    if (!isMobileViewport() || !sheet || !backdrop || isReducedMotion()) {
-      closeQuickView();
-      return;
-    }
-
-    sheet.style.transition = 'transform 250ms ease-out';
-    sheet.style.transform = 'translateY(100%)';
-    backdrop.style.transition = 'opacity 250ms ease-out';
-    backdrop.style.opacity = '0';
-
-    closingTimerRef.current = setTimeout(() => {
-      closingTimerRef.current = null;
-      closeQuickView();
-    }, 250);
-  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (closingTimerRef.current) {
-      clearTimeout(closingTimerRef.current);
-      closingTimerRef.current = null;
-    }
-
     if (isOpen) {
       if (!dialog.open) {
         dialog.showModal();
-      }
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = 0;
-      }
-
-      const sheet = sheetRef.current;
-      const backdrop = backdropRef.current;
-      if (isMobileViewport() && sheet && backdrop) {
-        if (isReducedMotion()) {
-          sheet.style.transition = 'none';
-          sheet.style.transform = 'translateY(0px)';
-          backdrop.style.transition = 'none';
-          backdrop.style.opacity = '1';
-        } else {
-          sheet.style.transition = 'none';
-          sheet.style.transform = 'translateY(100%)';
-          backdrop.style.transition = 'none';
-          backdrop.style.opacity = '0';
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              if (!sheetRef.current || !backdropRef.current) return;
-              sheetRef.current.style.transition =
-                'transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1)';
-              sheetRef.current.style.transform = 'translateY(0px)';
-              backdropRef.current.style.transition =
-                'opacity 300ms cubic-bezier(0.22, 0.61, 0.36, 1)';
-              backdropRef.current.style.opacity = '1';
-            });
-          });
-        }
       }
     } else {
       if (dialog.open) {
         dialog.close();
       }
-      if (sheetRef.current) {
-        sheetRef.current.style.transition = '';
-        sheetRef.current.style.transform = '';
-      }
-      if (backdropRef.current) {
-        backdropRef.current.style.transition = '';
-        backdropRef.current.style.opacity = '';
-      }
     }
   }, [isOpen]);
 
-  // Prevent browser pull-to-refresh/scroll takeover once sheet drag is active
-  useEffect(() => {
-    const sheet = sheetRef.current;
-    if (!sheet) return;
-    const onTouchMove = (e: TouchEvent) => {
-      if (dragRef.current?.active) {
-        e.preventDefault();
-      }
-    };
-    sheet.addEventListener('touchmove', onTouchMove, { passive: false });
-    return () => {
-      sheet.removeEventListener('touchmove', onTouchMove);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (closingTimerRef.current) clearTimeout(closingTimerRef.current);
-    };
-  }, []);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isMobileViewport() || closingTimerRef.current) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-    const target = e.target as HTMLElement | null;
-    if (!target) return;
-    if (target.closest('input, textarea, button, a, select')) return;
-
-    const fromHandle = !!target.closest('.quickview__handle');
-    const now = performance.now();
-    dragRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      lastY: e.clientY,
-      lastT: now,
-      vy: 0,
-      dragY: 0,
-      fromHandle,
-      active: false,
-      lockedOut: false
-    };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.lockedOut) return;
-
-    const sheet = sheetRef.current;
-    const backdrop = backdropRef.current;
-    if (!sheet || !backdrop) return;
-
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-
-    if (!drag.active) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        drag.lockedOut = true;
-        return;
-      }
-
-      if (!drag.fromHandle) {
-        const scrollTop = scrollRef.current ? scrollRef.current.scrollTop : 0;
-        if (scrollTop > 0) {
-          // Wait until inner content finishes scrolling back to top
-          drag.startY = e.clientY;
-          drag.lastY = e.clientY;
-          drag.lastT = performance.now();
-          return;
-        }
-        if (dy < 0) {
-          drag.lockedOut = true;
-          return;
-        }
-      }
-
-      drag.active = true;
-      sheet.style.transition = 'none';
-      backdrop.style.transition = 'none';
-    }
-
-    const rawY = e.clientY - drag.startY;
-    const dragY = rawY < 0 ? rawY * 0.2 : rawY;
-
-    const now = performance.now();
-    const dt = Math.max(now - drag.lastT, 1);
-    drag.vy = (e.clientY - drag.lastY) / dt;
-    drag.lastY = e.clientY;
-    drag.lastT = now;
-    drag.dragY = dragY;
-
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = 0;
-      if (!sheetRef.current || !backdropRef.current) return;
-      sheetRef.current.style.transform = `translateY(${dragY.toFixed(1)}px)`;
-      const sheetH = sheetRef.current.offsetHeight || 500;
-      const bdOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, dragY) / sheetH));
-      backdropRef.current.style.opacity = bdOpacity.toFixed(3);
-    });
-  };
-
-  const handlePointerUpOrCancel = () => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-
-    const wasActive = drag.active;
-    const finalDragY = drag.dragY;
-    const finalVy = drag.vy;
-    dragRef.current = null;
-
-    if (!wasActive) return;
-
-    const sheet = sheetRef.current;
-    const backdrop = backdropRef.current;
-    if (!sheet || !backdrop) return;
-
-    const sheetH = sheet.offsetHeight || 500;
-    if (finalDragY > sheetH * 0.25 || finalVy > 0.5) {
-      animateClose();
-    } else if (isReducedMotion()) {
-      sheet.style.transition = 'none';
-      sheet.style.transform = 'translateY(0px)';
-      backdrop.style.transition = 'none';
-      backdrop.style.opacity = '1';
-    } else {
-      sheet.style.transition = 'transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1)';
-      sheet.style.transform = 'translateY(0px)';
-      backdrop.style.transition = 'opacity 300ms cubic-bezier(0.22, 0.61, 0.36, 1)';
-      backdrop.style.opacity = '1';
-    }
+  const requestClose = () => {
+    sheetRef.current?.animateClose();
   };
 
   // Handle native dialog cancel event (Esc)
   const handleCancel = (e: React.SyntheticEvent) => {
     e.preventDefault();
-    animateClose();
+    requestClose();
   };
 
   // Close on backdrop click
   const handleDialogClick = (e: React.MouseEvent<HTMLDialogElement>) => {
     if (e.target === dialogRef.current) {
-      animateClose();
+      requestClose();
     }
   };
 
@@ -488,28 +275,20 @@ export const QuickView: React.FC = () => {
       onCancel={handleCancel}
       onClick={handleDialogClick}
     >
-      <div
-        ref={backdropRef}
-        className="quickview__backdrop"
-        aria-hidden="true"
-        onClick={animateClose}
-      />
-      <div
+      <BottomSheet
         ref={sheetRef}
-        className="quickview__sheet"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUpOrCancel}
-        onPointerCancel={handlePointerUpOrCancel}
+        isOpen={isOpen}
+        onClose={closeQuickView}
+        scrollRef={scrollRef}
+        sheetClassName="quickview__sheet"
+        backdropClassName="quickview__backdrop"
+        hideBackdrop={quickViewReturnPanel === 'saved'}
       >
-        <div className="quickview__handle" aria-hidden="true">
-          <span className="quickview__handle-bar" />
-        </div>
         {/* Nested SparkProvider inside dialog so sparks render in browser top layer */}
         <SparkProvider isDialog={true}>
-          <QuickViewContent onRequestClose={animateClose} scrollRef={scrollRef} />
+          <QuickViewContent onRequestClose={requestClose} scrollRef={scrollRef} />
         </SparkProvider>
-      </div>
+      </BottomSheet>
     </dialog>
   );
 };

@@ -8,6 +8,8 @@ interface SavedContextType {
   savedIds: string[];
   isSaved: (productId: string) => boolean;
   toggleSaved: (productId: string) => boolean;
+  removeSaved: (productId: string) => number;
+  restoreSavedAt: (productId: string, index: number) => void;
   savedCount: number;
 }
 
@@ -61,12 +63,32 @@ export const SavedProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [showToast]
   );
 
+  const removeSaved = useCallback((productId: string) => {
+    const idx = savedIds.indexOf(productId);
+    if (idx !== -1) {
+      setSavedIds(prev => prev.filter(id => id !== productId));
+    }
+    return idx;
+  }, [savedIds]);
+
+  const restoreSavedAt = useCallback((productId: string, index: number) => {
+    setSavedIds(prev => {
+      if (prev.includes(productId)) return prev;
+      const next = [...prev];
+      const clamped = Math.max(0, Math.min(index, next.length));
+      next.splice(clamped, 0, productId);
+      return next;
+    });
+  }, []);
+
   return (
     <SavedContext.Provider
       value={{
         savedIds,
         isSaved,
         toggleSaved,
+        removeSaved,
+        restoreSavedAt,
         savedCount: savedIds.length
       }}
     >
