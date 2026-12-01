@@ -70,7 +70,7 @@ export const CartModal: React.FC = () => {
     if (isOpen && !prevOpenRef.current) {
       const timer = setTimeout(() => {
         if (isMobileViewport()) {
-          mobileCloseBtnRef.current?.focus();
+          modalRef.current?.focus();
         } else {
           desktopCloseBtnRef.current?.focus();
         }
@@ -164,6 +164,7 @@ export const CartModal: React.FC = () => {
         aria-labelledby="cartHeading"
         aria-hidden={!isOpen}
         hidden={!isOpen}
+        tabIndex={-1}
       >
         <BottomSheet
           ref={sheetRef}
@@ -228,25 +229,47 @@ export const CartModal: React.FC = () => {
 
                 {/* Mobile Empty State */}
                 <div className="cart-empty-mobile">
-                  <div className="cart-empty-circle" aria-hidden="true">
-                    <svg
-                      className="cart-empty-svg"
-                      width="60"
-                      height="60"
-                      viewBox="0 0 72 72"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
+                  <svg
+                    className="empty-cart-art"
+                    width="132"
+                    height="110"
+                    viewBox="0 0 120 100"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M10 18h12l12 50h56l10-36H25"
+                      stroke="#7A2436"
+                      strokeWidth="1.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      aria-hidden="true"
+                    />
+                    <circle cx="42" cy="80" r="5" stroke="#7A2436" strokeWidth="1.5" />
+                    <circle cx="82" cy="80" r="5" stroke="#7A2436" strokeWidth="1.5" />
+                    <line
+                      x1="28"
+                      y1="93"
+                      x2="96"
+                      y2="93"
+                      stroke="#7A2436"
+                      strokeOpacity="0.25"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeDasharray="1 5"
+                    />
+                    <text
+                      className="empty-cart-q"
+                      x="62"
+                      y="62"
+                      textAnchor="middle"
+                      fill="#7A2436"
+                      fontSize="34"
+                      fontStyle="italic"
+                      fontFamily="'Cormorant Garamond', Georgia, serif"
                     >
-                      <path d="M6 12h8l7 32h32l6-22H18" />
-                      <circle cx="25" cy="54" r="4" />
-                      <circle cx="49" cy="54" r="4" />
-                    </svg>
-                    <span className="cart-empty-qbadge">?</span>
-                  </div>
+                      ?
+                    </text>
+                  </svg>
 
                   <h3 className="cart-empty-m-title">Your cart is empty</h3>
                   <p className="cart-empty-m-text">
@@ -286,223 +309,223 @@ export const CartModal: React.FC = () => {
                   </span>
                 </div>
 
-              {/* 1. Products List */}
-              <div className="cart-products-list" id="cartProductsList">
-                {cart.map(item => {
-                  const product = PRODUCTS.find(p => p.id === item.id);
-                  const badgeText = product?.badge || 'Handmade';
-                  const toneNum = ((PRODUCTS.findIndex(p => p.id === item.id) % 4) + 1) || 1;
-                  const hasCustomNote = item.note && item.note !== 'Standard (No custom text requested)' && item.note.trim() !== '';
-                  const displayNote = hasCustomNote ? item.note : '';
-
-                  return (
-                    <div key={item.cartItemId} className="cart-product-item" data-cart-item-id={item.cartItemId}>
-                      {/* Left: Media Box */}
-                      <div className={`cart-item-media cart-item-media--tone-${toneNum}`}>
-                        <span className="cart-badge-pill">{badgeText}</span>
-                        <svg
-                          className="cart-watermark"
-                          width="64"
-                          height="64"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#FFF7F2"
-                          strokeWidth="1.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          {GIFT_WATERMARK_SVG}
-                        </svg>
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          loading="lazy"
-                          onError={e => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                        />
-                      </div>
-
-                      {/* Right: Info */}
-                      <div className="cart-item-info">
-                        <div className="cart-item-title-row">
-                          <h3 className="cart-item-title">{item.name}</h3>
-                          <button
-                            type="button"
-                            className="cart-item-remove-btn"
-                            aria-label={`Remove ${item.name} from cart`}
-                            onClick={() => removeItem(item.cartItemId)}
-                          >
-                            &times;
-                          </button>
-                        </div>
-
-                        <div className="cart-item-price-row">
-                          <span className="cart-item-unit-price">₹{inrFormatter.format(item.price)} each</span>
-                          {item.quantity > 1 && (
-                            <span className="cart-item-subtotal-hint">
-                              (Subtotal: ₹{inrFormatter.format(item.price * item.quantity)})
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="cart-item-personalization">
-                          <label className="cart-field-label">PERSONALIZE IT</label>
-                          <input
-                            type="text"
-                            className="cart-input cart-item-note-input"
-                            maxLength={120}
-                            placeholder="Name, date or a short message (optional)"
-                            value={displayNote}
-                            onChange={e => updateNote(item.cartItemId, e.target.value)}
-                          />
-                          <div className="cart-counter">{displayNote.length}/120</div>
-                        </div>
-
-                        <div className="cart-item-stepper-row">
-                          <div className="cart-stepper-wrap">
-                            <span className="cart-field-label">QUANTITY</span>
-                            <div className="cart-stepper">
-                              <button
-                                type="button"
-                                className="stepper-btn"
-                                aria-label="Decrease quantity"
-                                onClick={() => updateQuantity(item.cartItemId, -1)}
-                              >
-                                −
-                              </button>
-                              <span className="stepper-value">{item.quantity}</span>
-                              <button
-                                type="button"
-                                className="stepper-btn"
-                                aria-label="Increase quantity"
-                                onClick={() => updateQuantity(item.cartItemId, 1)}
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            className="cart-remove-link"
-                            onClick={() => removeItem(item.cartItemId)}
-                          >
-                            Remove item
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* 2. Customer Details */}
-              <div className="cart-customer-section">
-                <h4 className="cart-section-subtitle">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                  Customer Details
-                </h4>
-                <div className="cart-input-grid">
-                  <div className="cart-field-group">
-                    <label htmlFor="orderCustomerName" className="cart-field-label">YOUR NAME</label>
-                    <input
-                      type="text"
-                      id="orderCustomerName"
-                      className="cart-input"
-                      placeholder="Full name (e.g. Aditi Sharma)"
-                      value={customerName}
-                      onChange={e => setCustomerName(e.target.value)}
-                    />
-                  </div>
-                  <div className="cart-field-group">
-                    <label htmlFor="orderCustomerAddress" className="cart-field-label">DELIVERY ADDRESS</label>
-                    <input
-                      type="text"
-                      id="orderCustomerAddress"
-                      className="cart-input"
-                      placeholder="House/Flat No., Street, City, Pincode"
-                      value={customerAddress}
-                      onChange={e => setCustomerAddress(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* 3. Order Summary Table */}
-              <div className="cart-summary-section">
-                <h4 className="cart-section-subtitle">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
-                    <polyline points="10 9 9 9 8 9" />
-                  </svg>
-                  Order Summary
-                </h4>
-                <div className="cart-summary-items" id="cartSummaryItems">
+                {/* 1. Products List */}
+                <div className="cart-products-list" id="cartProductsList">
                   {cart.map(item => {
+                    const product = PRODUCTS.find(p => p.id === item.id);
+                    const badgeText = product?.badge || 'Handmade';
+                    const toneNum = ((PRODUCTS.findIndex(p => p.id === item.id) % 4) + 1) || 1;
                     const hasCustomNote = item.note && item.note !== 'Standard (No custom text requested)' && item.note.trim() !== '';
-                    const lineTotal = item.price * item.quantity;
+                    const displayNote = hasCustomNote ? item.note : '';
+
                     return (
-                      <div key={item.cartItemId} className="cart-summary-row" data-summary-item-id={item.cartItemId}>
-                        <div className="cart-summary-item-main">
-                          <span className="cart-summary-item-name">{item.name}</span>
-                          <span className="cart-summary-item-note">
-                            {hasCustomNote ? `Note: "${item.note}"` : 'Note: Standard'}
-                          </span>
+                      <div key={item.cartItemId} className="cart-product-item" data-cart-item-id={item.cartItemId}>
+                        {/* Left: Media Box */}
+                        <div className={`cart-item-media cart-item-media--tone-${toneNum}`}>
+                          <span className="cart-badge-pill">{badgeText}</span>
+                          <svg
+                            className="cart-watermark"
+                            width="64"
+                            height="64"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="#FFF7F2"
+                            strokeWidth="1.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            {GIFT_WATERMARK_SVG}
+                          </svg>
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            onError={e => {
+                              (e.target as HTMLElement).style.display = 'none';
+                            }}
+                          />
                         </div>
-                        <div className="cart-summary-item-meta">
-                          <span className="cart-summary-item-qty">Qty: {item.quantity}</span>
-                          <span className="cart-summary-item-price">₹{inrFormatter.format(lineTotal)}</span>
+
+                        {/* Right: Info */}
+                        <div className="cart-item-info">
+                          <div className="cart-item-title-row">
+                            <h3 className="cart-item-title">{item.name}</h3>
+                            <button
+                              type="button"
+                              className="cart-item-remove-btn"
+                              aria-label={`Remove ${item.name} from cart`}
+                              onClick={() => removeItem(item.cartItemId)}
+                            >
+                              &times;
+                            </button>
+                          </div>
+
+                          <div className="cart-item-price-row">
+                            <span className="cart-item-unit-price">₹{inrFormatter.format(item.price)} each</span>
+                            {item.quantity > 1 && (
+                              <span className="cart-item-subtotal-hint">
+                                (Subtotal: ₹{inrFormatter.format(item.price * item.quantity)})
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="cart-item-personalization">
+                            <label className="cart-field-label">PERSONALIZE IT</label>
+                            <input
+                              type="text"
+                              className="cart-input cart-item-note-input"
+                              maxLength={120}
+                              placeholder="Name, date or a short message (optional)"
+                              value={displayNote}
+                              onChange={e => updateNote(item.cartItemId, e.target.value)}
+                            />
+                            <div className="cart-counter">{displayNote.length}/120</div>
+                          </div>
+
+                          <div className="cart-item-stepper-row">
+                            <div className="cart-stepper-wrap">
+                              <span className="cart-field-label">QUANTITY</span>
+                              <div className="cart-stepper">
+                                <button
+                                  type="button"
+                                  className="stepper-btn"
+                                  aria-label="Decrease quantity"
+                                  onClick={() => updateQuantity(item.cartItemId, -1)}
+                                >
+                                  −
+                                </button>
+                                <span className="stepper-value">{item.quantity}</span>
+                                <button
+                                  type="button"
+                                  className="stepper-btn"
+                                  aria-label="Increase quantity"
+                                  onClick={() => updateQuantity(item.cartItemId, 1)}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              className="cart-remove-link"
+                              onClick={() => removeItem(item.cartItemId)}
+                            >
+                              Remove item
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-                <div className="cart-summary-total-divider" />
-                <div className="cart-grand-total-row">
-                  <span className="cart-grand-total-label">Grand Total:</span>
-                  <span className="cart-grand-total-amount" id="cartGrandTotal">
-                    ₹{inrFormatter.format(totalAmount)}
-                  </span>
-                </div>
-                <p className="cart-shipping-note">Standard shipping calculated &amp; finalized via WhatsApp</p>
-              </div>
 
-              {/* 4. Action CTA */}
-              <div className="cart-cta-section">
-                <CheckoutAction onCheckout={handleCheckout} disabled={cart.length === 0} />
-                <Link to="/help#faqs" className="cart-faq-link" onClick={closePanel}>
-                  Questions? See Help &amp; FAQs
-                </Link>
+                {/* 2. Customer Details */}
+                <div className="cart-customer-section">
+                  <h4 className="cart-section-subtitle">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    Customer Details
+                  </h4>
+                  <div className="cart-input-grid">
+                    <div className="cart-field-group">
+                      <label htmlFor="orderCustomerName" className="cart-field-label">YOUR NAME</label>
+                      <input
+                        type="text"
+                        id="orderCustomerName"
+                        className="cart-input"
+                        placeholder="Full name (e.g. Aditi Sharma)"
+                        value={customerName}
+                        onChange={e => setCustomerName(e.target.value)}
+                      />
+                    </div>
+                    <div className="cart-field-group">
+                      <label htmlFor="orderCustomerAddress" className="cart-field-label">DELIVERY ADDRESS</label>
+                      <input
+                        type="text"
+                        id="orderCustomerAddress"
+                        className="cart-input"
+                        placeholder="House/Flat No., Street, City, Pincode"
+                        value={customerAddress}
+                        onChange={e => setCustomerAddress(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Order Summary Table */}
+                <div className="cart-summary-section">
+                  <h4 className="cart-section-subtitle">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                      <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    Order Summary
+                  </h4>
+                  <div className="cart-summary-items" id="cartSummaryItems">
+                    {cart.map(item => {
+                      const hasCustomNote = item.note && item.note !== 'Standard (No custom text requested)' && item.note.trim() !== '';
+                      const lineTotal = item.price * item.quantity;
+                      return (
+                        <div key={item.cartItemId} className="cart-summary-row" data-summary-item-id={item.cartItemId}>
+                          <div className="cart-summary-item-main">
+                            <span className="cart-summary-item-name">{item.name}</span>
+                            <span className="cart-summary-item-note">
+                              {hasCustomNote ? `Note: "${item.note}"` : 'Note: Standard'}
+                            </span>
+                          </div>
+                          <div className="cart-summary-item-meta">
+                            <span className="cart-summary-item-qty">Qty: {item.quantity}</span>
+                            <span className="cart-summary-item-price">₹{inrFormatter.format(lineTotal)}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="cart-summary-total-divider" />
+                  <div className="cart-grand-total-row">
+                    <span className="cart-grand-total-label">Grand Total:</span>
+                    <span className="cart-grand-total-amount" id="cartGrandTotal">
+                      ₹{inrFormatter.format(totalAmount)}
+                    </span>
+                  </div>
+                  <p className="cart-shipping-note">Standard shipping calculated &amp; finalized via WhatsApp</p>
+                </div>
+
+                {/* 4. Action CTA */}
+                <div className="cart-cta-section">
+                  <CheckoutAction onCheckout={handleCheckout} disabled={cart.length === 0} />
+                  <Link to="/help#faqs" className="cart-faq-link" onClick={closePanel}>
+                    Questions? See Help &amp; FAQs
+                  </Link>
+                </div>
               </div>
-            </div>
-          )}
+            )}
           </div>
         </BottomSheet>
       </aside>
