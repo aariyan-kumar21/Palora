@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useUI } from '../../context/UIContext';
 import { useCart } from '../../context/CartContext';
+import { useSaved } from '../../context/SavedContext';
 import { PRODUCTS } from '../../data/products';
 import { waLink, hasWhatsApp } from '../../data/config';
+import { BottomSheet, BottomSheetHandle, isMobileViewport } from '../BottomSheet/BottomSheet';
 import CheckoutAction from './CheckoutAction';
 
 const inrFormatter = new Intl.NumberFormat('en-IN');
@@ -18,28 +20,82 @@ const GIFT_WATERMARK_SVG = (
 );
 
 export const CartModal: React.FC = () => {
-  const { activePanel, closePanel } = useUI();
+  const navigate = useNavigate();
+  const { activePanel, closePanel, openPanel } = useUI();
   const { cart, removeItem, updateQuantity, updateNote, totalCount, totalAmount } = useCart();
+  const { savedCount } = useSaved();
   const isOpen = activePanel === 'cart';
 
   const [customerName, setCustomerName] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
+  const [isMobile, setIsMobile] = useState<boolean>(() => isMobileViewport());
   const modalRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<BottomSheetHandle>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const desktopCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const prevOpenRef = useRef(false);
 
-  // Esc and outside-click handling
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767.98px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const returnFocusToTrigger = () => {
+    if (isMobileViewport()) {
+      const mobileBtn = document.querySelector<HTMLElement>(
+        '.mobile-bottom-nav__item[aria-label="Open cart"]'
+      );
+      mobileBtn?.focus();
+    } else {
+      document.getElementById('cartBtn')?.focus();
+    }
+  };
+
+  const handleCloseComplete = () => {
+    closePanel();
+    returnFocusToTrigger();
+  };
+
+  const requestClose = () => {
+    sheetRef.current?.animateClose();
+  };
+
+  // Focus into sheet on open
+  useEffect(() => {
+    if (isOpen && !prevOpenRef.current) {
+      const timer = setTimeout(() => {
+        if (isMobileViewport()) {
+          mobileCloseBtnRef.current?.focus();
+        } else {
+          desktopCloseBtnRef.current?.focus();
+        }
+      }, 60);
+      prevOpenRef.current = true;
+      return () => clearTimeout(timer);
+    }
+    if (!isOpen) {
+      prevOpenRef.current = false;
+    }
+  }, [isOpen]);
+
+  // Esc handling
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        closePanel();
-        document.getElementById('cartBtn')?.focus();
+        requestClose();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, closePanel]);
+  }, [isOpen]);
 
   const handleCheckout = () => {
     if (cart.length === 0 || !hasWhatsApp()) return;
@@ -95,7 +151,7 @@ export const CartModal: React.FC = () => {
         id="cartOverlay"
         aria-hidden={!isOpen}
         hidden={!isOpen}
-        onClick={closePanel}
+        onClick={requestClose}
       />
 
       {/* Cart Modal Panel */}
@@ -109,42 +165,126 @@ export const CartModal: React.FC = () => {
         aria-hidden={!isOpen}
         hidden={!isOpen}
       >
-        <div className="cart-inner">
-          <button
-            type="button"
-            className="cart-close-btn"
-            id="cartCloseBtn"
-            aria-label="Close cart"
-            onClick={closePanel}
-          >
-            &times;
-          </button>
-
-          {cart.length === 0 ? (
-            /* Empty State */
-            <div className="cart-empty" id="cartEmpty" style={{ display: 'flex' }}>
-              <div className="cart-empty-art">🌸</div>
-              <h2 className="cart-empty-title">Your Cart is Empty</h2>
-              <p className="cart-empty-text">Add a personalized handmade keepsake to brighten someone's day.</p>
-              <Link
-                to="/collections"
-                className="cart-action-btn cart-empty-btn"
-                id="shopNowEmptyBtn"
-                onClick={closePanel}
-              >
-                Explore Collections
-              </Link>
-            </div>
-          ) : (
-            /* Filled Cart Content */
-            <div id="cartFilledContent" style={{ display: 'block' }}>
-              {/* Header */}
-              <div className="cart-header-row">
-                <h2 className="cart-heading" id="cartHeading">Your Cart</h2>
-                <span className="cart-count-chip" id="cartHeaderCount">
+        <BottomSheet
+          ref={sheetRef}
+          isOpen={isOpen}
+          onClose={handleCloseComplete}
+          scrollRef={scrollRef}
+          sheetClassName="cart-sheet"
+          backdropClassName="cart-sheet-backdrop"
+          dragZoneSelector=".bottom-sheet__handle, .cart-mobile-header"
+        >
+          <div className="cart-mobile-header">
+            <div className="cart-mobile-header-left">
+              <h2 className="cart-mobile-heading" id={isMobile ? 'cartHeading' : undefined}>
+                Your cart
+              </h2>
+              {cart.length > 0 && (
+                <span className="cart-count-chip">
                   {totalCount} {totalCount === 1 ? 'item' : 'items'}
                 </span>
+              )}
+            </div>
+            <button
+              ref={mobileCloseBtnRef}
+              type="button"
+              className="cart-mobile-close-btn"
+              id="cartMobileCloseBtn"
+              aria-label="Close cart"
+              onClick={requestClose}
+            >
+              &times;
+            </button>
+          </div>
+
+          <div className="cart-inner" ref={scrollRef}>
+            <button
+              ref={desktopCloseBtnRef}
+              type="button"
+              className="cart-close-btn"
+              id="cartCloseBtn"
+              aria-label="Close cart"
+              onClick={requestClose}
+            >
+              &times;
+            </button>
+
+            {cart.length === 0 ? (
+              /* Empty State */
+              <div className="cart-empty" id="cartEmpty">
+                <div className="cart-empty-art" aria-hidden="true">🌸</div>
+                <h2 className="cart-empty-title" id={!isMobile ? 'cartHeading' : undefined}>
+                  Your Cart is Empty
+                </h2>
+                <p className="cart-empty-text">Add a personalized handmade keepsake to brighten someone&apos;s day.</p>
+                <Link
+                  to="/collections"
+                  className="cart-action-btn cart-empty-btn"
+                  id="shopNowEmptyBtn"
+                  onClick={handleCloseComplete}
+                >
+                  Explore Collections
+                </Link>
+
+                {/* Mobile Empty State */}
+                <div className="cart-empty-mobile">
+                  <div className="cart-empty-circle" aria-hidden="true">
+                    <svg
+                      className="cart-empty-svg"
+                      width="60"
+                      height="60"
+                      viewBox="0 0 72 72"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 12h8l7 32h32l6-22H18" />
+                      <circle cx="25" cy="54" r="4" />
+                      <circle cx="49" cy="54" r="4" />
+                    </svg>
+                    <span className="cart-empty-qbadge">?</span>
+                  </div>
+
+                  <h3 className="cart-empty-m-title">Your cart is empty</h3>
+                  <p className="cart-empty-m-text">
+                    Looks like you haven&apos;t added anything yet. Find a handmade gift to make someone&apos;s day.
+                  </p>
+                  <button
+                    type="button"
+                    className="cart-empty-m-btn"
+                    onClick={() => {
+                      handleCloseComplete();
+                      navigate('/collections');
+                    }}
+                  >
+                    Explore collections
+                  </button>
+                  {savedCount > 0 && (
+                    <button
+                      type="button"
+                      className="cart-empty-saved-link"
+                      onClick={() => openPanel('saved')}
+                    >
+                      View saved items &rarr;
+                    </button>
+                  )}
+                </div>
               </div>
+            ) : (
+              /* Filled Cart Content */
+              <div id="cartFilledContent" style={{ display: 'block' }}>
+                {/* Header */}
+                <div className="cart-header-row">
+                  <h2 className="cart-heading" id={!isMobile ? 'cartHeading' : undefined}>
+                    Your Cart
+                  </h2>
+                  <span className="cart-count-chip" id="cartHeaderCount">
+                    {totalCount} {totalCount === 1 ? 'item' : 'items'}
+                  </span>
+                </div>
 
               {/* 1. Products List */}
               <div className="cart-products-list" id="cartProductsList">
@@ -363,7 +503,8 @@ export const CartModal: React.FC = () => {
               </div>
             </div>
           )}
-        </div>
+          </div>
+        </BottomSheet>
       </aside>
     </>
   );
