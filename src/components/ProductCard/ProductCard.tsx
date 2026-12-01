@@ -83,7 +83,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <img
             src={product.image}
             alt={product.name}
-            loading="lazy"
+            loading={index < 4 ? 'eager' : 'lazy'}
+            decoding="async"
             draggable="false"
             onError={e => {
               (e.target as HTMLElement).style.display = 'none';
@@ -95,23 +96,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             className="wish wish--catalogue"
             data-product-id={product.id}
             aria-pressed={wishlisted}
-            aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+            aria-label={wishlisted ? `Remove ${product.name} from saved` : `Save ${product.name}`}
             onClick={handleHeartClick}
           >
-            <svg
-              className="wish-heart-svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill={wishlisted ? '#722F37' : 'none'}
-              stroke={wishlisted ? '#722F37' : '#6A1F2C'}
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
+            <span className="wish__circle" aria-hidden="true">
+              <svg
+                className="wish-heart-svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill={wishlisted ? '#722F37' : 'none'}
+                stroke={wishlisted ? '#722F37' : '#6A1F2C'}
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </span>
           </button>
         </div>
 
@@ -129,6 +132,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <div className="product-card__price-row">
             <span className="product-card__price">₹{inrFormatter.format(product.price)}</span>
           </div>
+          {product.description && (
+            <p className="product-card__desc">{product.description}</p>
+          )}
         </div>
       </article>
     );
