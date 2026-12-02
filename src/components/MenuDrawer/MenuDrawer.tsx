@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useUI } from '../../context/UIContext';
 import { hasWhatsApp, waLink, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../../data/config';
@@ -11,16 +11,46 @@ export const MenuDrawer: React.FC = () => {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767.98px)').matches : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767.98px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const returnFocusToTrigger = () => {
+    if (isMobile) {
+      const mobileMenuBtn = document.querySelector<HTMLElement>('.mobile-bottom-nav__circle');
+      mobileMenuBtn?.focus();
+    } else {
+      document.getElementById('mobileToggleBtn')?.focus();
+    }
+  };
+
+  const handleClose = () => {
+    closePanel();
+    requestAnimationFrame(returnFocusToTrigger);
+  };
+
   // Focus trap & escape handler
   useEffect(() => {
     if (!isOpen) return;
 
-    closeBtnRef.current?.focus();
+    const focusTimer = setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 30);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         closePanel();
-        document.getElementById('mobileToggleBtn')?.focus();
+        requestAnimationFrame(returnFocusToTrigger);
         return;
       }
 
@@ -43,8 +73,11 @@ export const MenuDrawer: React.FC = () => {
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, closePanel]);
+    return () => {
+      clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, closePanel, isMobile]);
 
   const handleLinkClick = () => {
     closePanel();
@@ -64,6 +97,184 @@ export const MenuDrawer: React.FC = () => {
 
   const activeLink = getActiveDataLink();
 
+  if (isMobile) {
+    const mainLinks = [
+      { key: 'home', label: 'Home', to: '/' },
+      { key: 'catalogue', label: 'Collections', to: '/collections' },
+      { key: 'story', label: 'Our Story', to: '/story' },
+      { key: 'bestsellers', label: 'Bestsellers', to: '/#bestsellers' }
+    ];
+
+    const helpLinks = [
+      { label: 'How ordering works', to: '/help#how-to-order' },
+      { label: 'Shipping & delivery', to: '/help#shipping' },
+      { label: 'Returns & personalized orders', to: '/help#returns' },
+      { label: 'FAQs', to: '/help#faqs' },
+      { label: 'Contact', to: '/help#contact' }
+    ];
+
+    return (
+      <aside
+        ref={drawerRef}
+        className={`mobile-menu-overlay ${isOpen ? 'is-open' : ''}`}
+        id="menu-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        aria-hidden={!isOpen}
+      >
+        <div className="mobile-menu__glow" aria-hidden="true" />
+
+        <div className="mobile-menu__inner">
+          {/* 1. Header row */}
+          <div className="mobile-menu__header">
+            <div className="mobile-menu__brand">
+              <span className="mobile-menu__logo">PALORA</span>
+              <span className="mobile-menu__tagline">HANDMADE GIFTS</span>
+            </div>
+
+            <button
+              ref={closeBtnRef}
+              type="button"
+              className="mobile-menu__close"
+              id="closeDrawerBtn"
+              aria-label="Close menu"
+              tabIndex={isOpen ? 0 : -1}
+              onClick={handleClose}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FBF1EC"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 5l14 14M19 5L5 19" />
+              </svg>
+            </button>
+          </div>
+
+          {/* 2. Main links */}
+          <nav className="mobile-menu__main-nav" aria-label="Main navigation">
+            {mainLinks.map(item => {
+              const isActive = activeLink === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  to={item.to}
+                  className={`mobile-menu__main-link ${isActive ? 'is-active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
+                  tabIndex={isOpen ? 0 : -1}
+                  onClick={handleLinkClick}
+                >
+                  {isActive && <span className="mobile-menu__active-dot" aria-hidden="true" />}
+                  <span className="mobile-menu__main-label">{item.label}</span>
+                  <svg
+                    className="mobile-menu__arrow"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.35"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 8h11M9 4l4 4-4 4" />
+                  </svg>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* 3. Help section */}
+          <nav className="mobile-menu__help-nav" aria-label="Help">
+            <div className="mobile-menu__help-label">HELP</div>
+            <div className="mobile-menu__help-list">
+              {helpLinks.map(item => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="mobile-menu__help-link"
+                  tabIndex={isOpen ? 0 : -1}
+                  onClick={handleLinkClick}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </nav>
+
+          {/* 4. Bottom area */}
+          <div className="mobile-menu__bottom">
+            <div className="mobile-menu__actions">
+              {hasWhatsApp() && (
+                <a
+                  className="mobile-menu__wa-btn"
+                  href={waLink("Hi Palora! I'd like to discuss a custom gift.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={isOpen ? 0 : -1}
+                >
+                  <Icon name="whatsapp" size={20} strokeWidth={1.8} />
+                  <span>Order on WhatsApp</span>
+                </a>
+              )}
+              <a
+                className="mobile-menu__ig-btn"
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                tabIndex={isOpen ? 0 : -1}
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+            </div>
+
+            <div className="mobile-menu__footer">
+              <a
+                className="mobile-menu__footer-link"
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={isOpen ? 0 : -1}
+              >
+                @palora
+              </a>
+              <Link
+                className="mobile-menu__footer-link"
+                to="/privacy"
+                tabIndex={isOpen ? 0 : -1}
+                onClick={handleLinkClick}
+              >
+                Privacy Policy
+              </Link>
+            </div>
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
   return (
     <>
       {/* Backdrop */}
@@ -75,7 +286,7 @@ export const MenuDrawer: React.FC = () => {
         onClick={closePanel}
       />
 
-      {/* Drawer Panel */}
+      {/* Drawer Panel (Desktop / Tablet) */}
       <aside
         ref={drawerRef}
         className={`menu-drawer mobile-drawer ${isOpen ? 'is-open' : ''}`}
@@ -112,7 +323,7 @@ export const MenuDrawer: React.FC = () => {
             className="md-close"
             id="closeDrawerBtn"
             aria-label="Close menu"
-            onClick={closePanel}
+            onClick={handleClose}
           >
             <svg
               width="26"
