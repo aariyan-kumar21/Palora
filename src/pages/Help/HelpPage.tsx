@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Footer } from '../../components/Footer/Footer';
 import { AnimatedContent } from '../../components/AnimatedContent/AnimatedContent';
 import { Icon } from '../../components/Icon/Icon';
@@ -67,8 +67,25 @@ export const HelpPage: React.FC = () => {
   );
 
   const [activeSection, setActiveSection] = useState('how-to-order');
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767.98px)').matches : false
+  );
+  const [isPillsStuck, setIsPillsStuck] = useState(false);
+  const pillsBarRef = useRef<HTMLDivElement>(null);
+  const pillRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767.98px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Desktop scroll-spy
+  useEffect(() => {
+    if (isMobile) return;
     const handleScroll = () => {
       const scrollPos = window.scrollY + 200;
       for (let i = SECTIONS.length - 1; i >= 0; i--) {
@@ -82,7 +99,78 @@ export const HelpPage: React.FC = () => {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isMobile]);
+
+  // Mobile IntersectionObserver scroll-spy & sticky border state
+  useEffect(() => {
+    if (!isMobile) {
+      setIsPillsStuck(false);
+      return;
+    }
+
+    const onScroll = () => {
+      const bar = pillsBarRef.current;
+      if (!bar) return;
+      const header = document.getElementById('site-header');
+      const headerHeight = header ? header.getBoundingClientRect().height : 77;
+      setIsPillsStuck(bar.getBoundingClientRect().top <= headerHeight + 2);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        entries => {
+          const visible = entries
+            .filter(e => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            setActiveSection(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-150px 0px -55% 0px', threshold: 0 }
+      );
+
+      SECTIONS.forEach(sec => {
+        const el = document.getElementById(sec.id);
+        if (el) observer?.observe(el);
+      });
+    }
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer?.disconnect();
+    };
+  }, [isMobile]);
+
+  // Center active mobile pill in horizontal scroller
+  useEffect(() => {
+    if (!isMobile) return;
+    const activeEl = pillRefs.current[activeSection];
+    if (!activeEl) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    activeEl.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      inline: 'center',
+      block: 'nearest'
+    });
+  }, [activeSection, isMobile]);
+
+  const handleMobilePillClick = (id: string) => {
+    setActiveSection(id);
+    const target = document.getElementById(id);
+    if (!target) return;
+    const header = document.getElementById('site-header');
+    const headerH = header ? header.getBoundingClientRect().height : 77;
+    const pillsH = pillsBarRef.current ? pillsBarRef.current.getBoundingClientRect().height : 60;
+    const top = target.getBoundingClientRect().top + window.scrollY - (headerH + pillsH + 16);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: reduced ? 'auto' : 'smooth'
+    });
+  };
 
   return (
     <main id="main">
@@ -101,6 +189,32 @@ export const HelpPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Mobile-only Sticky Pill Bar attached to banner */}
+      <div
+        ref={pillsBarRef}
+        className={`help-mobile-pills-bar ${isPillsStuck ? 'is-stuck' : ''}`}
+      >
+        <nav className="help-mobile-pills" aria-label="Help topics">
+          {SECTIONS.map(sec => {
+            const isActive = activeSection === sec.id;
+            return (
+              <button
+                key={sec.id}
+                ref={el => {
+                  pillRefs.current[sec.id] = el;
+                }}
+                type="button"
+                className={`help-mobile-pill ${isActive ? 'is-active' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+                onClick={() => handleMobilePillClick(sec.id)}
+              >
+                {sec.label}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* Two-Column Help Section */}
       <section className="page-section">

@@ -200,6 +200,10 @@
   color: #FFF7F2;
 }
 
+.help-mobile-pills-bar {
+  display: none;
+}
+
 /* Help Page Layout & Components */
 .help-layout {
   display: flex;
@@ -610,6 +614,135 @@
       padding: 10px 16px;
     }
 
+    /* Mobile Help Page: seamless banner + overlapping sticky pill sheet */
+    body[data-page="help"] #main {
+      padding-top: 0;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    body[data-page="help"] .site-header:not(.scrolled) {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: transparent !important;
+      background-color: transparent !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      transition:
+        background-color 200ms ease,
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+    }
+
+    body[data-page="help"] .site-header.scrolled {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: rgba(251, 241, 236, 0.96);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(90, 22, 35, 0.08);
+      box-shadow: none;
+      transition:
+        background-color 200ms ease,
+        border-color 200ms ease;
+    }
+
+    body[data-page="help"] .page-banner {
+      margin: 0;
+      width: 100%;
+      min-height: 0;
+      border-radius: 0;
+    }
+
+    body[data-page="help"] .page-banner__inner {
+      min-height: 0;
+      padding: calc(77px + 20px) 20px 44px;
+    }
+
+    body[data-page="help"] .page-banner__subtext {
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-line-clamp: 2;
+    }
+
+    body[data-page="help"] .help-sidebar {
+      display: none;
+    }
+
+    .help-mobile-pills-bar {
+      display: block;
+      margin-top: -24px;
+      background-color: #FBF1EC;
+      border-radius: 24px 24px 0 0;
+      position: sticky;
+      top: 76px;
+      z-index: 900;
+      padding: 14px 0 12px;
+    }
+
+    .help-mobile-pills-bar.is-stuck {
+      border-radius: 0;
+      border-bottom: 1px solid rgba(90, 22, 35, 0.08);
+    }
+
+    .help-mobile-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-padding-left: 16px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 0 16px;
+      -webkit-overflow-scrolling: touch;
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    }
+
+    .help-mobile-pills::after {
+      content: '';
+      flex: 0 0 16px;
+    }
+
+    .help-mobile-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .help-mobile-pill {
+      flex: 0 0 auto;
+      height: 34px;
+      min-height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-family: var(--font-jost);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      background-color: #FFF8F4;
+      border: 1px solid rgba(106, 31, 44, 0.2);
+      color: #5A1623;
+      cursor: pointer;
+      scroll-snap-align: start;
+    }
+
+    .help-mobile-pill.is-active {
+      background-color: #722F37;
+      border-color: #722F37;
+      color: #FFF7F2;
+    }
+
+    body[data-page="help"] .page-section {
+      padding-top: 24px;
+    }
+
+    body[data-page="help"] .help-section {
+      scroll-margin-top: calc(76px + 60px + 16px);
+    }
+
     .cta-band__actions {
       flex-direction: column;
       width: 100%;
@@ -618,5 +751,12 @@
     .cta-band__actions .btn,
     .notfound-actions .btn {
       width: 100%;
+    }
+  }
+
+  @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+    body[data-page="help"] .site-header:not(.scrolled),
+    body[data-page="help"] .site-header.scrolled {
+      transition: none;
     }
   }
