@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Footer } from '../../components/Footer/Footer';
 import { AnimatedContent } from '../../components/AnimatedContent/AnimatedContent';
@@ -8,12 +8,263 @@ import { hasWhatsApp, waLink } from '../../data/config';
 import '../../styles/pages.css';
 import '../../styles/story.css';
 
+const STORY_STRIP_PHOTOS = [
+  {
+    slug: 'penguin-keychain',
+    alt: 'Crochet penguin keychain with a gold ring',
+    caption: 'Penguin keychain',
+    width: 959,
+    height: 1024
+  },
+  {
+    slug: 'sunflower-keychain',
+    alt: 'Crochet sunflower keychain with a pearl strap',
+    caption: 'Sunflower keychain',
+    width: 960,
+    height: 1024
+  },
+  {
+    slug: 'bouquet-keychain',
+    alt: 'Crochet bouquet keychains in daisy, tulip and sunflower styles',
+    caption: 'Bouquet keychains',
+    width: 962,
+    height: 1024
+  }
+];
+
+const STORY_TIMELINE_STEPS = [
+  {
+    num: '1',
+    title: 'Made to order',
+    body: 'Made after you order, just for you.'
+  },
+  {
+    num: '2',
+    title: 'Made by hand',
+    body: 'Crafted with care, one stitch at a time.'
+  },
+  {
+    num: '3',
+    title: 'Made personal',
+    body: 'Your name, message or colour, agreed on WhatsApp.'
+  }
+];
+
+const STORY_BELIEFS = [
+  {
+    icon: 'leaf',
+    title: 'Handmade with care',
+    body: 'Every piece is crafted by hand, with time and attention.'
+  },
+  {
+    icon: 'heart',
+    title: 'Personal, always',
+    body: 'Names, messages and colours turn a gift into your gift.'
+  },
+  {
+    icon: 'gift',
+    title: 'Thoughtful details',
+    body: 'The small touches are the ones people remember.'
+  },
+  {
+    icon: 'flower',
+    title: 'Made to be cherished',
+    body: 'We make things to be kept, displayed and remembered.'
+  }
+];
+
 export const StoryPage: React.FC = () => {
   usePageMeta(
     'Our Story | Palora',
     'Palora is a handmade gifting brand built on one simple idea: the best gifts feel personal. Learn why we make what we make and how each piece comes to life.',
     'story'
   );
+
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767.98px)').matches : false
+  );
+  const [timelineVisible, setTimelineVisible] = useState(false);
+  const [expandedBelief, setExpandedBelief] = useState<number | null>(null);
+  const timelineRef = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767.98px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const el = timelineRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setTimelineVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0]?.isIntersecting) {
+          setTimelineVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isMobile]);
+
+  if (isMobile) {
+    return (
+      <main id="main" className="story-mobile-main">
+        {/* 1. Full-bleed Hero */}
+        <section className="story-mobile-hero" aria-label="Our Story">
+          <picture className="story-mobile-hero__media">
+            <source srcSet="/images/hero/bouquet-keychain.webp" type="image/webp" />
+            <img
+              src="/images/hero/bouquet-keychain.jpg"
+              alt="Crochet bouquet keychains in daisy, tulip and sunflower styles"
+              className="story-mobile-hero__img"
+              width={962}
+              height={1024}
+              loading="eager"
+              fetchPriority="high"
+            />
+          </picture>
+          <div className="story-mobile-hero__overlay" aria-hidden="true" />
+          <div className="story-mobile-hero__content">
+            <div className="story-mobile-hero__eyebrow-row">
+              <span className="story-mobile-hero__eyebrow">OUR STORY</span>
+              <span className="story-mobile-hero__hairline" aria-hidden="true" />
+            </div>
+            <h1 className="story-mobile-hero__title">
+              Made by hand,<br />
+              <em>given with love.</em>
+            </h1>
+            <p className="story-mobile-hero__subline">Gifts that feel personal.</p>
+          </div>
+        </section>
+
+        {/* 2. One-line statement */}
+        <section className="story-mobile-quote-sec" aria-label="Founder note">
+          <div className="story-mobile-quote-line" aria-hidden="true" />
+          <blockquote className="story-mobile-quote">
+            &ldquo;A gift isn&rsquo;t about the gift. It&rsquo;s about the moment, the person, and the small detail that says you thought of them.&rdquo;
+          </blockquote>
+          <p className="story-mobile-signature">&mdash; [MAKER NAME], FOUNDER</p>
+        </section>
+
+        {/* 3. Photo strip */}
+        <section className="story-mobile-strip-sec" aria-label="Handmade keepsake gallery">
+          <div className="story-mobile-strip">
+            {STORY_STRIP_PHOTOS.map(photo => (
+              <figure key={photo.slug} className="story-mobile-strip__card">
+                <picture>
+                  <source srcSet={`/images/hero/${photo.slug}.webp`} type="image/webp" />
+                  <img
+                    src={`/images/hero/${photo.slug}.jpg`}
+                    alt={photo.alt}
+                    className="story-mobile-strip__img"
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+                <figcaption className="story-mobile-strip__caption">{photo.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. Compact timeline */}
+        <section className="story-mobile-timeline-sec" aria-labelledby="story-process-heading">
+          <h2 id="story-process-heading" className="story-mobile-heading">
+            How each piece comes to life
+          </h2>
+          <ol
+            ref={timelineRef}
+            className={`story-mobile-timeline ${timelineVisible ? 'is-visible' : ''}`}
+          >
+            {STORY_TIMELINE_STEPS.map(step => (
+              <li key={step.num} className="story-mobile-timeline__step">
+                <span className="story-mobile-timeline__num" aria-hidden="true">
+                  {step.num}
+                </span>
+                <div className="story-mobile-timeline__content">
+                  <h3 className="story-mobile-timeline__title">{step.title}</h3>
+                  <p className="story-mobile-timeline__body">{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* 5. 2x2 interactive beliefs grid */}
+        <section className="story-mobile-beliefs-sec" aria-labelledby="story-beliefs-heading">
+          <h2 id="story-beliefs-heading" className="story-mobile-heading">
+            What we believe
+          </h2>
+          <div className="story-mobile-beliefs-grid">
+            {STORY_BELIEFS.map((belief, idx) => {
+              const isExpanded = expandedBelief === idx;
+              return (
+                <button
+                  key={belief.title}
+                  type="button"
+                  className={`story-mobile-belief-tile ${isExpanded ? 'is-expanded' : ''}`}
+                  aria-expanded={isExpanded}
+                  onClick={() => setExpandedBelief(prev => (prev === idx ? null : idx))}
+                >
+                  <span className="story-mobile-belief-tile__icon" aria-hidden="true">
+                    <Icon name={belief.icon as any} size={28} strokeWidth={1.5} />
+                  </span>
+                  <span className="story-mobile-belief-tile__text">
+                    <span className="story-mobile-belief-tile__title">{belief.title}</span>
+                    {isExpanded && (
+                      <span className="story-mobile-belief-tile__body">{belief.body}</span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 6. Closing CTA card */}
+        <section className="story-mobile-cta-sec" aria-label="Find your gift">
+          <div className="story-mobile-cta-card">
+            <h2 className="story-mobile-cta-card__heading">Have something special in mind?</h2>
+            <p className="story-mobile-cta-card__sub">
+              Tell us the moment. We&rsquo;ll help you find or create the perfect gift.
+            </p>
+            <div className="story-mobile-cta-card__actions">
+              <Link to="/collections" className="story-mobile-cta-btn story-mobile-cta-btn--primary">
+                Explore Collections
+              </Link>
+              {hasWhatsApp() && (
+                <a
+                  href={waLink('Hi Palora! I have a gift in mind.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="story-mobile-cta-btn story-mobile-cta-btn--secondary"
+                >
+                  <Icon name="whatsapp" size={20} strokeWidth={1.7} />
+                  <span>Chat on WhatsApp</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Global Shared Footer */}
+        <Footer />
+      </main>
+    );
+  }
 
   return (
     <main id="main">

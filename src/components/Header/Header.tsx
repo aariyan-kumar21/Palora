@@ -14,7 +14,8 @@ export const Header: React.FC = () => {
 
   const isHome = location.pathname === '/' || location.pathname === '/index.html';
   const isCatalogue = location.pathname === '/collections' || location.pathname === '/collections/';
-  const [scrolled, setScrolled] = useState(!isHome && !isCatalogue);
+  const isStory = location.pathname === '/story' || location.pathname === '/story/';
+  const [scrolled, setScrolled] = useState(!isHome && !isCatalogue && !isStory);
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const [indicator, setIndicator] = useState<{ left: number; width: number; opacity: number }>({
     left: 0,
@@ -57,7 +58,7 @@ export const Header: React.FC = () => {
   }, [updateIndicator]);
 
   useEffect(() => {
-    if (!isHome && !isCatalogue) {
+    if (!isHome && !isCatalogue && !isStory) {
       setScrolled(true);
       return;
     }
@@ -69,7 +70,7 @@ export const Header: React.FC = () => {
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isHome, isCatalogue]);
+  }, [isHome, isCatalogue, isStory]);
 
   const isDrawerOpen = activePanel === 'drawer';
   const isSearchOpen = activePanel === 'search';
